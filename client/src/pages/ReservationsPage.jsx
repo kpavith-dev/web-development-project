@@ -366,7 +366,7 @@ const ReservationsPage = () => {
         ) : reservations.length ? (
           <div className="grid gap-4 lg:grid-cols-2">
             {reservations.map((reservation) => (
-              <div
+              <article
                 key={reservation._id}
                 className="group relative overflow-hidden rounded-xl border border-white/10 bg-secondary/70 p-5 shadow-3d-sm transition-all duration-200 hover:border-cyan-500/30 hover:bg-card-hover/40 hover:shadow-3d"
               >
@@ -429,7 +429,7 @@ const ReservationsPage = () => {
                       Time
                     </span>
                     <span className="font-semibold text-text-main">
-                      {reservation.arrivalTime} – {reservation.departureTime}
+                      {reservation.arrivalTime} - {reservation.departureTime}
                     </span>
                   </div>
                 </div>
@@ -495,7 +495,7 @@ const ReservationsPage = () => {
                     )}
                   </div>
                 )}
-              </div>
+              </article>
             ))}
           </div>
         ) : (
