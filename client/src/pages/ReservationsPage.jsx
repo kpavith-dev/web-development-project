@@ -1,10 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaCalendarPlus, FaEdit, FaQrcode, FaStar, FaTimes } from 'react-icons/fa';
+import {
+  FaCalendarPlus,
+  FaCalendarAlt,
+  FaClock,
+  FaCar,
+  FaEdit,
+  FaQrcode,
+  FaStar,
+  FaTimes,
+  FaCheck,
+  FaMapMarkedAlt,
+} from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { io } from 'socket.io-client';
 import api from '../services/api';
 import { campusDateKey } from '../utils/campusTime';
+import { Card3D, Button, Badge, Input, Select, Modal } from '../components';
 
 const todayString = () => campusDateKey();
 
@@ -16,13 +28,13 @@ const initialForm = () => ({
   departureTime: '10:00'
 });
 
-const statusClasses = {
-  pending: 'bg-amber-500/15 text-amber-300',
-  confirmed: 'bg-emerald-500/15 text-emerald-300',
-  cancelled: 'bg-rose-500/15 text-rose-300',
-  expired: 'bg-slate-700 text-slate-300',
-  'checked-in': 'bg-cyan-500/15 text-cyan-300',
-  'checked-out': 'bg-slate-700 text-slate-300'
+const statusBadgeVariant = {
+  pending: 'warning',
+  confirmed: 'success',
+  cancelled: 'danger',
+  expired: 'default',
+  'checked-in': 'cyan',
+  'checked-out': 'default'
 };
 
 const ReservationsPage = () => {
@@ -154,139 +166,431 @@ const ReservationsPage = () => {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-        <div className="mb-5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="rounded-xl bg-cyan-500/15 p-3 text-cyan-300"><FaCalendarPlus /></span>
+      {/* ── Premium 3D Page Header ── */}
+      <Card3D elevation="md" as="header">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            {/* 3D Glowing Calendar Emblem */}
+            <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/80 backdrop-blur-sm">
+                <FaCalendarPlus className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+              </div>
+            </div>
             <div>
-              <h1 className="text-xl font-semibold">Reservations</h1>
-              <p className="text-sm text-slate-400">Book a slot, view your QR pass, and manage future visits.</p>
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                  Reservations
+                </h1>
+                <span className="hidden sm:inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" />
+              </div>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-slate-400">
+                Book a slot, view your QR pass, and manage future visits.
+              </p>
             </div>
           </div>
-          <button onClick={() => { if (showForm) { setEditingReservation(null); setForm(initialForm()); } setShowForm((current) => !current); }} className="rounded-xl bg-cyan-600 px-4 py-2 font-semibold text-white transition hover:bg-cyan-500">
+          <Button
+            variant={showForm ? 'secondary' : 'primary'}
+            size="md"
+            onClick={() => {
+              if (showForm) {
+                setEditingReservation(null);
+                setForm(initialForm());
+              }
+              setShowForm((current) => !current);
+            }}
+            leftIcon={showForm ? <FaTimes /> : <FaCalendarPlus />}
+          >
             {showForm ? 'Close form' : 'New reservation'}
-          </button>
+          </Button>
         </div>
+      </Card3D>
 
-        {showForm && (
-          <form onSubmit={reserve} className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+      {/* ── Reservation Booking Form ── */}
+      {showForm && (
+        <Card3D elevation="md" as="section" aria-labelledby="reservation-form-heading">
+          <div className="flex items-center gap-3 border-b border-white/5 pb-4 mb-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 shadow-[0_0_12px_-2px_rgba(34,211,238,0.25)]">
+              {editingReservation ? <FaEdit className="text-base" /> : <FaCalendarPlus className="text-base" />}
+            </div>
+            <div>
+              <h2 id="reservation-form-heading" className="text-lg font-bold tracking-tight text-text-main">
+                {editingReservation ? 'Edit reservation' : 'New reservation'}
+              </h2>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {editingReservation ? 'Update time slot or vehicle for your booking.' : 'Select date, time, vehicle, and an available parking slot.'}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={reserve} className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              <div>
-                <label className="mb-2 block text-sm text-slate-400">Booking date</label>
-                <input type="date" min={todayString()} value={form.bookingDate} onChange={(event) => setForm({ ...form, bookingDate: event.target.value, slot: '' })} className="input" required />
-              </div>
-              <div>
-                <label className="mb-2 block text-sm text-slate-400">Arrival time</label>
-                <input type="time" value={form.arrivalTime} onChange={(event) => setForm({ ...form, arrivalTime: event.target.value, slot: '' })} className="input" required />
-              </div>
-              <div>
-                <label className="mb-2 block text-sm text-slate-400">Departure time</label>
-                <input type="time" value={form.departureTime} onChange={(event) => setForm({ ...form, departureTime: event.target.value, slot: '' })} className="input" required />
-              </div>
-              <div>
-                <label className="mb-2 block text-sm text-slate-400">Vehicle</label>
-                <select value={form.vehicle} onChange={(event) => setForm({ ...form, vehicle: event.target.value, slot: '' })} className="input" required>
+              <Input
+                label="Booking date"
+                type="date"
+                required
+                min={todayString()}
+                value={form.bookingDate}
+                onChange={(event) => setForm({ ...form, bookingDate: event.target.value, slot: '' })}
+                leftIcon={<FaCalendarAlt className="text-sm" />}
+              />
+              <Input
+                label="Arrival time"
+                type="time"
+                required
+                value={form.arrivalTime}
+                onChange={(event) => setForm({ ...form, arrivalTime: event.target.value, slot: '' })}
+                leftIcon={<FaClock className="text-sm" />}
+              />
+              <Input
+                label="Departure time"
+                type="time"
+                required
+                value={form.departureTime}
+                onChange={(event) => setForm({ ...form, departureTime: event.target.value, slot: '' })}
+                leftIcon={<FaClock className="text-sm" />}
+              />
+              <div className="w-full space-y-1.5">
+                <Select
+                  label="Vehicle"
+                  required
+                  value={form.vehicle}
+                  onChange={(event) => setForm({ ...form, vehicle: event.target.value, slot: '' })}
+                  leftIcon={<FaCar className="text-sm" />}
+                >
                   <option value="">{vehicles.length ? 'Select a vehicle' : 'No verified active vehicle available'}</option>
-                  {vehicles.map((vehicle) => <option key={vehicle._id} value={vehicle._id}>{vehicle.vehicleNumber} · {vehicle.vehicleType}</option>)}
-                </select>
+                  {vehicles.map((vehicle) => (
+                    <option key={vehicle._id} value={vehicle._id}>
+                      {vehicle.vehicleNumber} · {vehicle.vehicleType}
+                    </option>
+                  ))}
+                </Select>
                 {!vehicles.length && (
-                  <p className="mt-1 text-xs text-amber-300">
-                    No eligible vehicle found. Please visit your <Link to="/profile" className="font-semibold underline hover:text-amber-200">Profile</Link> to add a vehicle and complete verification.
+                  <p className="text-xs text-amber-300">
+                    No eligible vehicle found. Please visit your{' '}
+                    <Link to="/profile" className="font-semibold underline hover:text-amber-200">
+                      Profile
+                    </Link>{' '}
+                    to add a vehicle and complete verification.
                   </p>
                 )}
               </div>
-              <div>
-                <label className="mb-2 block text-sm text-slate-400">Available slot</label>
+              <div className="w-full space-y-1.5">
                 {loadingSlots ? (
-                  <div className="flex h-[48px] items-center justify-center rounded-xl border border-slate-700 text-sm text-slate-400">Checking availability...</div>
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                      Available slot<span className="ml-1 text-cyan-accent">*</span>
+                    </span>
+                    <div className="flex h-[48px] items-center justify-center rounded-xl border border-white/10 bg-secondary/90 text-sm text-text-secondary shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)]">
+                      <div className="flex items-center gap-2">
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
+                        <span>Checking...</span>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
-                  <select value={form.slot} onChange={(event) => setForm({ ...form, slot: event.target.value })} className="input" required>
+                  <Select
+                    label="Available slot"
+                    required
+                    value={form.slot}
+                    onChange={(event) => setForm({ ...form, slot: event.target.value })}
+                    leftIcon={<FaMapMarkedAlt className="text-sm" />}
+                  >
                     <option value="">Select slot</option>
                     {slots.map((slot) => (
-                      <option key={slot._id} value={slot._id}>{slot.slotNumber} · {slot.parkingArea?.name || 'Campus area'}</option>
+                      <option key={slot._id} value={slot._id}>
+                        {slot.slotNumber} · {slot.parkingArea?.name || 'Campus area'}
+                      </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </div>
             </div>
-            <div className="mt-4 flex justify-end">
-              <button type="submit" disabled={submitting} className="rounded-xl bg-cyan-600 px-4 py-2 font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-60">
-                {submitting ? 'Saving...' : editingReservation ? 'Save changes' : 'Confirm reservation'}
-              </button>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="md"
+                onClick={() => {
+                  setShowForm(false);
+                  setEditingReservation(null);
+                  setForm(initialForm());
+                }}
+                disabled={submitting}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                loading={submitting}
+                loadingText={editingReservation ? 'Saving...' : 'Booking...'}
+                leftIcon={editingReservation ? <FaCheck /> : <FaCalendarPlus />}
+              >
+                {editingReservation ? 'Save changes' : 'Confirm reservation'}
+              </Button>
             </div>
           </form>
-        )}
-      </section>
+        </Card3D>
+      )}
 
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold">My reservations</h2>
-            <p className="text-sm text-slate-400">Track status, cancellation, and QR access.</p>
+      {/* ── My Reservations ── */}
+      <Card3D elevation="md" as="section" aria-labelledby="reservations-list-heading">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-4 mb-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-500/30 bg-primary-950/40 text-primary-300 shadow-[0_0_12px_-2px_rgba(59,130,246,0.25)]">
+              <FaCalendarAlt className="text-base" />
+            </div>
+            <div>
+              <h2 id="reservations-list-heading" className="text-lg font-bold tracking-tight text-text-main">
+                My reservations
+              </h2>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                Track status, cancellation, and QR access.
+              </p>
+            </div>
           </div>
+          <Badge variant="default" size="sm" className="font-semibold text-text-secondary">
+            {reservations.length} {reservations.length === 1 ? 'reservation' : 'reservations'}
+          </Badge>
         </div>
 
         {loadingReservations ? (
-          <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/70">
-            <div className="flex items-center gap-3 text-slate-300">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
-              <span>Loading reservations...</span>
+          <div className="flex min-h-[240px] items-center justify-center">
+            <div className="flex items-center gap-3 text-text-secondary">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent shadow-[0_0_12px_rgba(34,211,238,0.5)]" />
+              <span className="text-sm font-medium">Loading reservations...</span>
             </div>
           </div>
         ) : reservations.length ? (
           <div className="grid gap-4 lg:grid-cols-2">
             {reservations.map((reservation) => (
-              <article key={reservation._id} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+              <div
+                key={reservation._id}
+                className="group relative overflow-hidden rounded-xl border border-white/10 bg-secondary/70 p-5 shadow-3d-sm transition-all duration-200 hover:border-cyan-500/30 hover:bg-card-hover/40 hover:shadow-3d"
+              >
+                {/* Top bevel highlight */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+
+                {/* Card Header: Reservation ID & Status */}
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm text-slate-400">Reservation</p>
-                    <p className="font-semibold text-slate-100">{reservation.reservationId}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                      Reservation
+                    </p>
+                    <p className="mt-0.5 text-base font-bold tracking-tight text-white">
+                      {reservation.reservationId}
+                    </p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusClasses[reservation.status] || statusClasses.expired}`}>
+                  <Badge
+                    variant={statusBadgeVariant[reservation.status] || 'default'}
+                    dot
+                    size="sm"
+                    className="capitalize shrink-0"
+                  >
                     {reservation.status}
-                  </span>
+                  </Badge>
                 </div>
 
-                <div className="space-y-3 text-sm text-slate-300">
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                    <span className="text-slate-400">Slot</span>
-                    <span>{reservation.slot?.parkingArea?.name ? `${reservation.slot.parkingArea.name} · ` : ''}{reservation.slot?.slotNumber || 'Pending allocation'}</span>
+                {/* Reservation Details Grid */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                    <span className="flex items-center gap-2 text-text-secondary">
+                      <FaMapMarkedAlt className="h-3 w-3 text-cyan-400/80" />
+                      Slot
+                    </span>
+                    <span className="font-semibold text-text-main">
+                      {reservation.slot?.parkingArea?.name ? `${reservation.slot.parkingArea.name} · ` : ''}
+                      {reservation.slot?.slotNumber || 'Pending allocation'}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                    <span className="text-slate-400">Date</span>
-                    <span>{campusDateKey(reservation.bookingDate)}</span>
+                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                    <span className="flex items-center gap-2 text-text-secondary">
+                      <FaCalendarAlt className="h-3 w-3 text-cyan-400/80" />
+                      Date
+                    </span>
+                    <span className="font-semibold text-text-main">
+                      {campusDateKey(reservation.bookingDate)}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2"><span className="text-slate-400">Vehicle</span><span>{reservation.vehicle?.vehicleNumber || 'No vehicle'}</span></div>
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-                    <span className="text-slate-400">Time</span>
-                    <span>{reservation.arrivalTime} - {reservation.departureTime}</span>
+                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                    <span className="flex items-center gap-2 text-text-secondary">
+                      <FaCar className="h-3 w-3 text-cyan-400/80" />
+                      Vehicle
+                    </span>
+                    <span className="font-semibold text-text-main">
+                      {reservation.vehicle?.vehicleNumber || 'No vehicle'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                    <span className="flex items-center gap-2 text-text-secondary">
+                      <FaClock className="h-3 w-3 text-cyan-400/80" />
+                      Time
+                    </span>
+                    <span className="font-semibold text-text-main">
+                      {reservation.arrivalTime} – {reservation.departureTime}
+                    </span>
                   </div>
                 </div>
 
+                {/* QR Code Section */}
                 {reservation.qrCode && (
-                  <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                  <div className="mt-4 rounded-xl border border-cyan-500/20 bg-cyan-950/20 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                     <div className="mb-2 flex items-center gap-2 text-cyan-300">
-                      <FaQrcode />
-                      <span className="text-sm">QR code</span>
+                      <FaQrcode className="text-sm" />
+                      <span className="text-xs font-semibold uppercase tracking-wider">QR pass</span>
                     </div>
-                    <img src={reservation.qrCode} alt="Reservation QR" className="h-24 w-24 rounded-lg border border-slate-700 bg-white p-1" />
+                    <img
+                      src={reservation.qrCode}
+                      alt="Reservation QR"
+                      className="h-24 w-24 rounded-lg border border-white/15 bg-white p-1 shadow-sm"
+                    />
                   </div>
                 )}
 
+                {/* Action Buttons */}
                 {['pending', 'confirmed'].includes(reservation.status) && (
-                  <div className="mt-4 flex flex-wrap gap-2"><button onClick={() => editReservation(reservation)} className="flex items-center gap-2 rounded-xl border border-cyan-500/40 px-3 py-2 text-sm text-cyan-300"><FaEdit /> Edit</button><button onClick={() => cancelReservation(reservation._id)} className="flex items-center gap-2 rounded-xl border border-rose-500/40 px-3 py-2 text-sm text-rose-300 transition hover:bg-rose-500/10"><FaTimes /> Cancel reservation</button></div>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => editReservation(reservation)}
+                      leftIcon={<FaEdit className="text-xs text-cyan-300" />}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => cancelReservation(reservation._id)}
+                      leftIcon={<FaTimes className="text-xs" />}
+                      className="!border-rose-500/40 !text-rose-300 hover:!bg-rose-500/10 hover:!border-rose-400"
+                    >
+                      Cancel reservation
+                    </Button>
+                  </div>
                 )}
-                {reservation.status === 'checked-out' && (feedbacks.some((item) => item.reservation === reservation._id || item.reservation?._id === reservation._id) ? <p className="mt-4 text-sm text-emerald-300">Feedback submitted</p> : <button onClick={() => setFeedbackReservation(reservation)} className="mt-4 flex items-center gap-2 rounded-xl border border-amber-500/40 px-3 py-2 text-sm text-amber-300"><FaStar /> Leave feedback</button>)}
-              </article>
+
+                {/* Feedback Button or Submitted Indicator */}
+                {reservation.status === 'checked-out' && (
+                  <div className="mt-4 border-t border-white/5 pt-3">
+                    {feedbacks.some(
+                      (item) =>
+                        item.reservation === reservation._id ||
+                        item.reservation?._id === reservation._id
+                    ) ? (
+                      <Badge variant="success" dot size="sm" className="font-semibold">
+                        Feedback submitted
+                      </Badge>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setFeedbackReservation(reservation)}
+                        leftIcon={<FaStar className="text-xs text-amber-300" />}
+                      >
+                        Leave feedback
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/70 p-6 text-sm text-slate-400">
-            No reservations found yet. Create your first booking to get started.
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-canvas-subtle/40 px-6 py-10 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/5 bg-secondary/80 text-text-muted shadow-inner-depth">
+              <FaCalendarAlt className="text-xl text-text-muted" />
+            </div>
+            <p className="text-sm font-medium text-text-secondary">
+              No reservations found yet.
+            </p>
+            <p className="mt-1 text-xs text-text-muted max-w-sm">
+              Create your first booking to get started.
+            </p>
           </div>
         )}
-      </section>
-      {feedbackReservation && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"><form onSubmit={submitFeedback} className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6"><h2 className="text-lg font-semibold">Feedback for {feedbackReservation.reservationId}</h2><label className="mt-4 block text-sm text-slate-400">Rating</label><select value={feedback.rating} onChange={(event) => setFeedback({ ...feedback, rating: event.target.value })} className="input mt-1">{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} star{rating !== 1 ? 's' : ''}</option>)}</select><label className="mt-4 block text-sm text-slate-400">Comment (optional)</label><textarea maxLength="500" value={feedback.comment} onChange={(event) => setFeedback({ ...feedback, comment: event.target.value })} className="input mt-1 min-h-28" /><div className="mt-5 flex justify-end gap-3"><button type="button" onClick={() => setFeedbackReservation(null)} className="rounded-xl border border-slate-700 px-4 py-2">Cancel</button><button disabled={submittingFeedback} className="rounded-xl bg-cyan-600 px-4 py-2 font-semibold disabled:opacity-60">{submittingFeedback ? 'Sending...' : 'Submit feedback'}</button></div></form></div>}
+      </Card3D>
+
+      {/* ── Feedback Modal ── */}
+      <Modal
+        isOpen={Boolean(feedbackReservation)}
+        onClose={() => {
+          if (!submittingFeedback) {
+            setFeedbackReservation(null);
+            setFeedback({ rating: 5, comment: '' });
+          }
+        }}
+        closeOnOverlayClick={!submittingFeedback}
+        closeOnEscape={!submittingFeedback}
+        title={`Feedback for ${feedbackReservation?.reservationId || ''}`}
+        description="Help us improve campus parking by rating your experience."
+        size="md"
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setFeedbackReservation(null);
+                setFeedback({ rating: 5, comment: '' });
+              }}
+              disabled={submittingFeedback}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              loading={submittingFeedback}
+              loadingText="Sending..."
+              onClick={submitFeedback}
+              leftIcon={<FaStar className="text-xs" />}
+            >
+              Submit feedback
+            </Button>
+          </>
+        }
+      >
+        <form
+          onSubmit={submitFeedback}
+          className="space-y-4"
+          id="feedback-form"
+        >
+          <Select
+            label="Rating"
+            value={feedback.rating}
+            onChange={(event) => setFeedback({ ...feedback, rating: event.target.value })}
+            leftIcon={<FaStar className="text-sm text-amber-300" />}
+            options={[
+              { value: 5, label: '5 stars — Excellent' },
+              { value: 4, label: '4 stars — Good' },
+              { value: 3, label: '3 stars — Average' },
+              { value: 2, label: '2 stars — Below average' },
+              { value: 1, label: '1 star — Poor' },
+            ]}
+          />
+          <div className="w-full space-y-1.5">
+            <label
+              htmlFor="feedback-comment"
+              className="block text-xs font-semibold uppercase tracking-wider text-text-secondary"
+            >
+              Comment <span className="text-text-muted font-normal normal-case">(optional)</span>
+            </label>
+            <textarea
+              id="feedback-comment"
+              maxLength="500"
+              value={feedback.comment}
+              onChange={(event) => setFeedback({ ...feedback, comment: event.target.value })}
+              placeholder="Share details about your parking experience..."
+              className="w-full rounded-xl border border-white/10 bg-secondary/90 px-4 py-3 text-sm text-text-main placeholder-text-muted/60 shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] outline-none transition duration-200 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)] min-h-28 resize-y"
+            />
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
