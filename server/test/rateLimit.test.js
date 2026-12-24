@@ -4,7 +4,7 @@ import request from 'supertest';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { apiLimiter, authLimiter, reservationLimiter } from '../middleware/rateLimitMiddleware.js';
-import { createApp, resolveTrustProxy } from '../app.js';
+import { resolveTrustProxy } from '../app.js';
 import { vehicleUploadDir } from '../routes/vehicleRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);

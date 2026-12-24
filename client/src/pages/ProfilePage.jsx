@@ -12,7 +12,8 @@ import {
   FaBolt,
   FaCloudUploadAlt,
   FaTimes,
-  FaExclamationTriangle
+  FaExclamationTriangle,
+  FaSignOutAlt
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import api from '../services/api';
@@ -58,7 +59,19 @@ const getStatusBadgeVariant = (vehicle) => {
 };
 
 const ProfilePage = () => {
-  const { user: sessionUser, updateUser } = useAuth();
+  const { user: sessionUser, updateUser, logoutEverywhere } = useAuth();
+  const [signingOutEverywhere, setSigningOutEverywhere] = useState(false);
+
+  const handleLogoutEverywhere = async () => {
+    setSigningOutEverywhere(true);
+    try {
+      await logoutEverywhere();
+      toast.success('Signed out of all devices');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Unable to sign out of all devices');
+      setSigningOutEverywhere(false);
+    }
+  };
   const [profile, setProfile] = useState(sessionUser || {});
   const [vehicles, setVehicles] = useState([]);
   const [vehicleForm, setVehicleForm] = useState(blankVehicle);
@@ -278,10 +291,20 @@ const ProfilePage = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan" size="md" className="capitalize font-semibold">
               {profile.role || 'student'}
             </Badge>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleLogoutEverywhere}
+              loading={signingOutEverywhere}
+              leftIcon={<FaSignOutAlt className="text-xs" aria-hidden="true" />}
+              title="Revoke every active session, e.g. if a device was lost"
+            >
+              Sign out of all devices
+            </Button>
           </div>
         </div>
       </Card3D>

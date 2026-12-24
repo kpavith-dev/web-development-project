@@ -7,7 +7,6 @@ import {
   validateE2EEnvironment,
   assertSafeE2EConnection,
   REQUIRED_E2E_DB_NAME,
-  REQUIRED_E2E_PORT,
   FORBIDDEN_DEV_PORT
 } from '../../server/e2eHarness.js';
 import {

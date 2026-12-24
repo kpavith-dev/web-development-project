@@ -1,4 +1,4 @@
-import React from 'react';
+import PropTypes from 'prop-types';
 
 /**
  * Card3D - Premium SaaS 3D Surface Card
@@ -80,6 +80,18 @@ const Card3D = ({
       )}
     </Component>
   );
+};
+
+Card3D.propTypes = {
+  children: PropTypes.node,
+  as: PropTypes.elementType,
+  className: PropTypes.string,
+  interactive: PropTypes.bool,
+  elevation: PropTypes.oneOf(['flat', 'sm', 'md', 'lg']),
+  glow: PropTypes.oneOf(['none', 'cyan', 'blue']),
+  header: PropTypes.node,
+  footer: PropTypes.node,
+  onClick: PropTypes.func
 };
 
 export default Card3D;

@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
 import morgan from 'morgan';
 import mongoose from 'mongoose';
 import path from 'path';
@@ -9,6 +8,7 @@ import { fileURLToPath } from 'url';
 import { apiLimiter } from './middleware/rateLimitMiddleware.js';
 import { requestLogger, logger } from './utils/logger.js';
 import { corsOrigin } from './utils/cors.js';
+import { securityHeaders } from './utils/securityHeaders.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
@@ -23,6 +23,46 @@ import notificationRoutes from './routes/notificationRoutes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
+
+// Every API router and the path it is mounted under.
+export const apiRoutes = [
+  ['/api/auth', authRoutes],
+  ['/api/users', userRoutes],
+  ['/api/areas', areaRoutes],
+  ['/api/slots', slotRoutes],
+  ['/api/reservations', reservationRoutes],
+  ['/api/security', securityRoutes],
+  ['/api/dashboard', dashboardRoutes],
+  ['/api/vehicles', vehicleRoutes],
+  ['/api/reports', reportRoutes],
+  ['/api/feedback', feedbackRoutes],
+  ['/api/notifications', notificationRoutes]
+];
+
+const healthCheck = (_req, res) => res.json({
+  success: true,
+  service: 'smart-campus-parking-server',
+  database: mongoose.connection.readyState === 1 ? 'connected' : 'unavailable'
+});
+
+const apiIndex = (_req, res) => res.json({ success: true, message: 'Smart Campus Parking API is running.', health: '/api/health' });
+
+const requireDatabase = (_req, res, next) => (mongoose.connection.readyState === 1
+  ? next()
+  : res.status(503).json({ success: false, message: 'Database is temporarily unavailable. Check the MongoDB connection and Atlas network access.' }));
+
+const serveClientApp = (app) => {
+  app.use(express.static(clientDist));
+  app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+};
+
+// Express identifies error handlers by their four parameters, so _next must stay.
+const errorHandler = (err, req, res, _next) => {
+  logger.error('Unhandled error', err, { path: req.path, method: req.method });
+  const status = err.status || 500;
+  const hideDetails = process.env.NODE_ENV === 'production' && status >= 500;
+  res.status(status).json({ success: false, message: hideDetails ? 'Server error' : (err.message || 'Server error') });
+};
 
 export const resolveTrustProxy = (value = process.env.TRUST_PROXY) => {
   if (!value || typeof value !== 'string') return false;
@@ -40,19 +80,19 @@ export const createApp = () => {
   // Reverse proxy IP handling: only trust proxy headers if TRUST_PROXY is explicitly configured.
   // When unset or false, direct client socket IP is used to prevent X-Forwarded-For spoofing.
   app.set('trust proxy', resolveTrustProxy(process.env.TRUST_PROXY));
-  app.use(helmet());
+  app.use(securityHeaders());
   app.use(cors({ origin: corsOrigin }));
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
   app.use(express.json());
   app.use(requestLogger);
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-  app.get('/api/health', (_req, res) => res.json({ success: true, service: 'smart-campus-parking-server', database: mongoose.connection.readyState === 1 ? 'connected' : 'unavailable' }));
-  app.get('/api', (_req, res) => res.json({ success: true, message: 'Smart Campus Parking API is running.', health: '/api/health' }));
-  app.use('/api', (_req, res, next) => mongoose.connection.readyState === 1 ? next() : res.status(503).json({ success: false, message: 'Database is temporarily unavailable. Check the MongoDB connection and Atlas network access.' }));
+  app.get('/api/health', healthCheck);
+  app.get('/api', apiIndex);
+  app.use('/api', requireDatabase);
   app.use('/api/', apiLimiter);
-  app.use('/api/auth', authRoutes); app.use('/api/users', userRoutes); app.use('/api/areas', areaRoutes); app.use('/api/slots', slotRoutes); app.use('/api/reservations', reservationRoutes); app.use('/api/security', securityRoutes); app.use('/api/dashboard', dashboardRoutes); app.use('/api/vehicles', vehicleRoutes); app.use('/api/reports', reportRoutes); app.use('/api/feedback', feedbackRoutes); app.use('/api/notifications', notificationRoutes);
-  if (process.env.NODE_ENV === 'production' && fs.existsSync(clientDist)) { app.use(express.static(clientDist)); app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html'))); }
-  app.use((err, req, res, _next) => { logger.error('Unhandled error', err, { path: req.path, method: req.method }); const status = err.status || 500; res.status(status).json({ success: false, message: process.env.NODE_ENV === 'production' && status >= 500 ? 'Server error' : (err.message || 'Server error') }); });
+  for (const [mountPath, router] of apiRoutes) app.use(mountPath, router);
+  if (process.env.NODE_ENV === 'production' && fs.existsSync(clientDist)) serveClientApp(app);
+  app.use(errorHandler);
   return app;
 };
 

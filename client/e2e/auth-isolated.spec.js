@@ -6,7 +6,6 @@ import {
   validateE2EEnvironment,
   assertSafeE2EConnection,
   REQUIRED_E2E_DB_NAME,
-  REQUIRED_E2E_PORT,
   FORBIDDEN_DEV_PORT
 } from '../../server/e2eHarness.js';
 import {
@@ -118,7 +117,7 @@ test.describe.serial('Isolated database-backed registration and login E2E tests'
       if (mongoose.connection && mongoose.connection.readyState === 1) {
         assertSafeTestConnection(mongoose.connection);
         if (createdTestEmails.length > 0) {
-          const deleteResult = await User.deleteMany({ email: { $in: createdTestEmails } });
+          await User.deleteMany({ email: { $in: createdTestEmails } });
           const finalCount = await User.countDocuments();
           expect(finalCount).toBe(initialUserCount);
         }

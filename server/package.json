@@ -8,28 +8,37 @@
     "start:e2e": "node e2eHarness.js",
     "test": "vitest run",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "seed": "node seed.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.6.1",
-    "express": "^4.21.2",
-    "express-rate-limit": "^8.6.0",
-    "express-validator": "^7.3.2",
-    "helmet": "^8.1.0",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.18.1",
-    "morgan": "^1.10.1",
-    "multer": "^2.0.2",
-    "nodemailer": "^6.10.1",
-    "qrcode": "^1.5.4",
-    "socket.io": "^4.8.1"
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.6",
+    "dotenv": "16.6.1",
+    "express": "4.22.3",
+    "express-rate-limit": "8.7.1",
+    "express-validator": "7.3.2",
+    "helmet": "8.3.0",
+    "jsonwebtoken": "9.0.3",
+    "mongoose": "9.13.6",
+    "morgan": "1.12.1",
+    "multer": "2.5.0",
+    "nodemailer": "11.1.0",
+    "qrcode": "1.5.4",
+    "socket.io": "4.8.4"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^5.0.0",
-    "nodemon": "^3.1.10",
-    "supertest": "^7.2.2",
-    "vitest": "^5.0.0"
+    "@eslint/js": "9.39.5",
+    "@vitest/coverage-v8": "5.0.3",
+    "eslint": "9.39.5",
+    "globals": "17.15.1",
+    "nodemon": "3.1.14",
+    "supertest": "7.3.1",
+    "vitest": "5.0.3"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

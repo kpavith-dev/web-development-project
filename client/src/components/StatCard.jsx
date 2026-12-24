@@ -1,5 +1,5 @@
-import React from 'react';
 import Card3D from './Card3D';
+import PropTypes from 'prop-types';
 
 /**
  * StatCard - Premium SaaS 3D KPI / Metric Display Card
@@ -94,6 +94,20 @@ const StatCard = ({
       )}
     </Card3D>
   );
+};
+
+StatCard.propTypes = {
+  title: PropTypes.node,
+  value: PropTypes.node,
+  change: PropTypes.node,
+  changeType: PropTypes.oneOf(['increase', 'decrease', 'neutral']),
+  changePeriod: PropTypes.node,
+  icon: PropTypes.node,
+  glow: PropTypes.oneOf(['none', 'cyan', 'blue']),
+  loading: PropTypes.bool,
+  subtitle: PropTypes.node,
+  className: PropTypes.string,
+  onClick: PropTypes.func
 };
 
 export default StatCard;

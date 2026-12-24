@@ -1,4 +1,4 @@
-import React from 'react';
+import PropTypes from 'prop-types';
 
 /**
  * Badge - Premium SaaS Status Badge & Chip
@@ -76,6 +76,15 @@ const Badge = ({
       <span>{children}</span>
     </span>
   );
+};
+
+Badge.propTypes = {
+  children: PropTypes.node,
+  variant: PropTypes.oneOf(['default', 'primary', 'cyan', 'info', 'success', 'warning', 'danger', 'error', 'purple']),
+  size: PropTypes.oneOf(['sm', 'md', 'lg']),
+  dot: PropTypes.bool,
+  icon: PropTypes.node,
+  className: PropTypes.string
 };
 
 export default Badge;

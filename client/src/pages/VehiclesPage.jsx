@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FaCar, FaCheck, FaChevronLeft, FaChevronRight, FaPowerOff, FaTimes, FaSearch } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import api from '../services/api';
@@ -27,7 +27,7 @@ const VehiclesPage = () => {
   const [rejecting, setRejecting] = useState(null);
   const [reason, setReason] = useState('');
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const params = {
@@ -45,11 +45,11 @@ const VehiclesPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     load();
-  }, [filters]);
+  }, [load]);
 
   const approve = async (id) => {
     if (!window.confirm('Approve this vehicle for reservations?')) return;

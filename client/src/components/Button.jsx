@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
 /**
  * Button - Premium SaaS 3D Button
@@ -116,6 +117,22 @@ const Button = React.forwardRef(
 );
 
 Button.displayName = 'Button';
+
+Button.propTypes = {
+  children: PropTypes.node,
+  type: PropTypes.oneOf(['button', 'submit', 'reset']),
+  variant: PropTypes.oneOf(['primary', 'secondary', 'cyan', 'outline', 'ghost', 'danger']),
+  size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
+  loading: PropTypes.bool,
+  loadingText: PropTypes.node,
+  disabled: PropTypes.bool,
+  leftIcon: PropTypes.node,
+  rightIcon: PropTypes.node,
+  icon: PropTypes.node,
+  fullWidth: PropTypes.bool,
+  className: PropTypes.string,
+  onClick: PropTypes.func
+};
 
 export default Button;
 

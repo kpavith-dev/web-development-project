@@ -1,7 +1,8 @@
-import React from 'react';
 import { FaBars, FaBell, FaSignOutAlt } from 'react-icons/fa';
 import NotificationDropdown from './NotificationDropdown';
 import Badge from '../Badge';
+import PropTypes from 'prop-types';
+import { userShape, notificationShape } from '../../utils/propShapes';
 
 /**
  * Navbar - Premium 3D Dark SaaS Top Navigation Bar
@@ -102,6 +103,17 @@ const Navbar = ({
       </div>
     </header>
   );
+};
+
+Navbar.propTypes = {
+  user: userShape,
+  logout: PropTypes.func.isRequired,
+  onOpenMobileMenu: PropTypes.func,
+  notifications: PropTypes.arrayOf(notificationShape),
+  showNotifications: PropTypes.bool,
+  setShowNotifications: PropTypes.func,
+  markAllRead: PropTypes.func,
+  markRead: PropTypes.func
 };
 
 export default Navbar;

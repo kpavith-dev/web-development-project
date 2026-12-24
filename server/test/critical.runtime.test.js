@@ -382,8 +382,11 @@ runtime('critical runtime flows on isolated replica-set database', () => {
     const qrData = jwt.sign({ reservationId: reservation.reservationId, userId: student._id.toString(), slotId: slot._id.toString(), vehicleId: vehicle._id.toString(), type: 'parking-pass' }, process.env.JWT_SECRET, { expiresIn: '1h' });
     expect((await request(app).post('/api/security/check-in').set(auth(student)).send({ qrData })).status).toBe(403);
     expect((await request(app).post('/api/security/check-in').set(auth(security)).send({ qrData })).status).toBe(200);
+    expect((await ParkingSlot.findById(slot._id)).status).toBe('occupied');
     expect((await request(app).post('/api/security/check-in').set(auth(security)).send({ qrData })).status).toBe(400);
     expect((await request(app).post('/api/security/check-out').set(auth(security)).send({ qrData })).status).toBe(200);
+    // Check-out must release the slot inside the same transaction that marks the reservation checked-out.
+    expect((await ParkingSlot.findById(slot._id)).status).toBe('available');
     expect((await request(app).post('/api/security/check-out').set(auth(security)).send({ qrData })).status).toBe(400);
     expect((await request(app).post('/api/security/check-in').set(auth(security)).send({ qrData })).status).toBe(400);
     const logs = await SecurityLog.find({ reservationId: reservation.reservationId });

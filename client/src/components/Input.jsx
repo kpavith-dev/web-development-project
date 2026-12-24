@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import PropTypes from 'prop-types';
 
 /**
  * Input - Premium SaaS 3D Form Input
@@ -117,6 +118,25 @@ const Input = React.forwardRef(
 );
 
 Input.displayName = 'Input';
+
+Input.propTypes = {
+  label: PropTypes.node,
+  id: PropTypes.string,
+  name: PropTypes.string,
+  type: PropTypes.string,
+  placeholder: PropTypes.string,
+  disabled: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  required: PropTypes.bool,
+  error: PropTypes.node,
+  helperText: PropTypes.node,
+  icon: PropTypes.node,
+  leftIcon: PropTypes.node,
+  rightIcon: PropTypes.node,
+  rightElement: PropTypes.node,
+  className: PropTypes.string,
+  wrapperClassName: PropTypes.string
+};
 
 export default Input;
 

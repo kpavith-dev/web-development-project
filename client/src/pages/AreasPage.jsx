@@ -240,7 +240,6 @@ const AreasPage = () => {
         <div className="grid gap-6 lg:grid-cols-2">
           {areas.map((area) => {
             const total = Number(area.totalSlots) || 0;
-            const available = Number(area.availableSlots) || 0;
             const occupied = Number(area.occupiedSlots) || 0;
             const reserved = Number(area.reservedSlots) || 0;
             const committed = occupied + reserved;

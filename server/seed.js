@@ -6,10 +6,14 @@ import ParkingSlot from './models/ParkingSlot.js';
 import Vehicle from './models/Vehicle.js';
 import Reservation from './models/Reservation.js';
 import bcrypt from 'bcryptjs';
+import { assertSafeToSeed, resolveSeedPassword } from './utils/seedGuard.js';
 
 dotenv.config();
 
 const seed = async () => {
+  // Throws before connecting if this could be a production or shared database.
+  assertSafeToSeed();
+  const { password: seedPassword, generated } = resolveSeedPassword();
   await mongoose.connect(process.env.MONGO_URI);
   await Reservation.deleteMany({});
   await Vehicle.deleteMany({});
@@ -17,7 +21,7 @@ const seed = async () => {
   await ParkingArea.deleteMany({});
   await ParkingSlot.deleteMany({});
 
-  const adminPassword = await bcrypt.hash('Admin123!', 10);
+  const adminPassword = await bcrypt.hash(seedPassword, 10);
   const admin = await User.create({ name: 'Admin User', email: 'admin@campus.com', password: adminPassword, role: 'admin' });
   await User.create({ name: 'Security Officer', email: 'security@campus.com', password: adminPassword, role: 'security' });
   const student = await User.create({ name: 'Student User', email: 'student@campus.com', password: adminPassword, role: 'student', registrationNumber: 'STU-001' });
@@ -49,6 +53,11 @@ const seed = async () => {
   });
 
   console.log('Seed data created');
+  console.log('Demo accounts: admin@campus.com, security@campus.com, student@campus.com');
+  console.log(generated
+    ? `Generated demo password (shown once, store it now): ${seedPassword}`
+    : 'Demo password: the value of SEED_PASSWORD');
+  await mongoose.disconnect();
   process.exit(0);
 };
 

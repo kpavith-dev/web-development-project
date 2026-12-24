@@ -4,8 +4,11 @@
 - POST /api/auth/register
 - POST /api/auth/login
 - POST /api/auth/logout
+- POST /api/auth/logout-all (authenticated; revokes every session token issued to the current user)
 - POST /api/auth/forgot-password
 - POST /api/auth/reset-password
+
+Login returns `401` for wrong credentials and `423` while an account is temporarily locked after repeated failures. Session tokens expire after `JWT_EXPIRES_IN` (default `1d`).
 
 ## Users
 - GET /api/users/profile

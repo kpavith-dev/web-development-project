@@ -206,7 +206,11 @@ test.describe('Non-destructive public authentication pages', () => {
     const submitBtn = page.getByRole('button', { name: 'Send reset link' });
 
     await emailInput.fill('student.test@campus.edu');
-    await submitBtn.click();
+    // Wait for the (mocked) response; asserting right after click() races the async submit handler.
+    await Promise.all([
+      page.waitForResponse('**/api/auth/forgot-password'),
+      submitBtn.click()
+    ]);
 
     // Verify API request payload and method
     expect(requestMethod).toBe('POST');
@@ -408,7 +412,11 @@ test.describe('Non-destructive public authentication pages', () => {
     await page.goto('/reset-password?token=verified-token-xyz');
     await page.getByPlaceholder('New password', { exact: true }).fill('NewSecurePass123');
     await page.getByPlaceholder('Confirm new password').fill('NewSecurePass123');
-    await page.getByRole('button', { name: 'Reset password' }).click();
+    // Wait for the (mocked) response; asserting right after click() races the async submit handler.
+    await Promise.all([
+      page.waitForResponse('**/api/auth/reset-password'),
+      page.getByRole('button', { name: 'Reset password' }).click()
+    ]);
 
     expect(requestMethod).toBe('POST');
     expect(capturedPayload).toEqual({

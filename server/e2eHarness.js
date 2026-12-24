@@ -322,7 +322,7 @@ if (isMainModule()) {
   }
 
   startE2EServer()
-    .then(({ server, close }) => {
+    .then(({ close }) => {
       const handleShutdown = async (signal) => {
         console.log(`[E2E Harness] Received ${signal}. Shutting down cleanly...`);
         try {
