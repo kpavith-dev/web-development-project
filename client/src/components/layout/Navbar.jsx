@@ -37,7 +37,8 @@ const Navbar = ({
           <FaBars className="h-4 w-4" />
         </button>
 
-        <div className="min-w-0">
+        {/* Below 640px there is no room for the title next to the controls; the sidebar shows the brand. */}
+        <div className="hidden min-w-0 sm:block">
           <h2 className="truncate text-base sm:text-xl font-bold tracking-tight text-text-main flex items-center gap-2">
             <span>Campus Parking Control Center</span>
           </h2>
@@ -48,13 +49,13 @@ const Navbar = ({
       </div>
 
       {/* Right: User Chip, Notifications, Sign Out */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        {/* User Status Chip */}
-        <div className="flex items-center gap-2 rounded-full border border-contrast/10 bg-secondary/80 px-3.5 py-1.5 shadow-3d-sm backdrop-blur-md">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* User Status Chip (avatar only on phones, so the controls beside it stay on screen) */}
+        <div className="flex items-center gap-2 rounded-full border border-contrast/10 bg-secondary/80 px-1.5 py-1.5 shadow-3d-sm backdrop-blur-md sm:px-3.5" title={user?.name || 'User'}>
           <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-primary text-xs font-bold text-white shadow-glow-cyan-sm">
             {(user?.name || 'U').charAt(0).toUpperCase()}
           </div>
-          <span className="text-xs sm:text-sm font-medium capitalize text-cyan-300">
+          <span className="sr-only sm:not-sr-only sm:max-w-[12rem] sm:truncate text-xs sm:text-sm font-medium capitalize text-cyan-300">
             {user?.name || 'User'}
           </span>
           <Badge variant="cyan" size="sm" className="hidden md:inline-flex capitalize">
@@ -98,10 +99,11 @@ const Navbar = ({
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-300 shadow-3d-sm transition-all duration-200 hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-200 hover:shadow-[0_0_15px_-3px_rgba(244,63,94,0.35)] active:scale-95"
+          className="flex h-10 items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 sm:h-auto sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium text-rose-300 shadow-3d-sm transition-all duration-200 hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-200 hover:shadow-[0_0_15px_-3px_rgba(244,63,94,0.35)] active:scale-95"
         >
-          <FaSignOutAlt className="h-3.5 w-3.5" />
-          <span>Sign out</span>
+          <FaSignOutAlt className="h-3.5 w-3.5" aria-hidden="true" />
+          {/* Icon-only on phones; the text stays available to screen readers. */}
+          <span className="sr-only sm:not-sr-only">Sign out</span>
         </button>
       </div>
     </header>

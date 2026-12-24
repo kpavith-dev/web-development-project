@@ -10,6 +10,7 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "seed": "node seed.js",
+    "db:check": "node scripts/checkDatabase.js",
     "migrate:verify-existing-users": "node scripts/verifyExistingUsers.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"

@@ -4,7 +4,7 @@ import ParkingArea from '../models/ParkingArea.js';
 import ParkingSlot from '../models/ParkingSlot.js';
 import User from '../models/User.js';
 import { sendSuccess, sendError } from '../utils/response.js';
-import { campusDateBounds } from '../utils/campusTime.js';
+import { campusDateBounds, campusMonthToDate } from '../utils/campusTime.js';
 
 export const getDashboard = async (req, res) => {
   try {
@@ -31,7 +31,8 @@ export const getDashboard = async (req, res) => {
     ]);
 
     const { date: startOfDay, nextDate: endOfDay } = campusDateBounds(new Date());
-    const startOfMonth = new Date(Date.UTC(startOfDay.getUTCFullYear(), startOfDay.getUTCMonth(), 1));
+    const month = campusMonthToDate();
+    const thisMonth = { $gte: month.start, $lt: month.end };
     const [activeSlots, availableSlots, occupiedSlots, reservedSlots, maintenanceSlots, todaysReservations, monthlyReservations, peakHours] = await Promise.all([
       ParkingSlot.countDocuments({ isActive: true }),
       ParkingSlot.countDocuments({ isActive: true, status: 'available' }),
@@ -39,9 +40,9 @@ export const getDashboard = async (req, res) => {
       ParkingSlot.countDocuments({ isActive: true, status: 'reserved' }),
       ParkingSlot.countDocuments({ isActive: true, status: 'maintenance' }),
       Reservation.countDocuments({ bookingDate: { $gte: startOfDay, $lt: endOfDay } }),
-      Reservation.countDocuments({ bookingDate: { $gte: startOfMonth } }),
+      Reservation.countDocuments({ bookingDate: thisMonth }),
       Reservation.aggregate([
-        { $match: { bookingDate: { $gte: startOfMonth }, status: { $nin: ['cancelled'] } } },
+        { $match: { bookingDate: thisMonth, status: { $nin: ['cancelled'] } } },
         { $group: { _id: '$arrivalTime', count: { $sum: 1 } } },
         { $sort: { count: -1, _id: 1 } },
         { $limit: 3 }

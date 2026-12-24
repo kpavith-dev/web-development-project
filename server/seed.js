@@ -5,8 +5,12 @@ import ParkingArea from './models/ParkingArea.js';
 import ParkingSlot from './models/ParkingSlot.js';
 import Vehicle from './models/Vehicle.js';
 import Reservation from './models/Reservation.js';
+import Notification from './models/Notification.js';
+import SecurityLog from './models/SecurityLog.js';
+import Feedback from './models/Feedback.js';
+import Report from './models/Report.js';
 import bcrypt from 'bcryptjs';
-import { assertSafeToSeed, resolveSeedPassword } from './utils/seedGuard.js';
+import { assertEmptyOrResetConfirmed, assertSafeToSeed, resolveSeedPassword } from './utils/seedGuard.js';
 
 dotenv.config();
 
@@ -15,11 +19,10 @@ const seed = async () => {
   assertSafeToSeed();
   const { password: seedPassword, generated } = resolveSeedPassword();
   await mongoose.connect(process.env.MONGO_URI);
-  await Reservation.deleteMany({});
-  await Vehicle.deleteMany({});
-  await User.deleteMany({});
-  await ParkingArea.deleteMany({});
-  await ParkingSlot.deleteMany({});
+  const [users, areas, reservations] = await Promise.all([User.countDocuments(), ParkingArea.countDocuments(), Reservation.countDocuments()]);
+  assertEmptyOrResetConfirmed({ existing: { users, 'parking areas': areas, reservations }, reset: process.argv.includes('--reset') });
+  // Everything that refers to users, slots, or reservations goes too, so no orphans remain.
+  await Promise.all([Notification, SecurityLog, Feedback, Report, Reservation, Vehicle, User, ParkingArea, ParkingSlot].map((Model) => Model.deleteMany({})));
 
   const adminPassword = await bcrypt.hash(seedPassword, 10);
   // Demo accounts are pre-verified so they can sign in without an email round-trip.
@@ -27,11 +30,12 @@ const seed = async () => {
   await User.create({ name: 'Security Officer', email: 'security@campus.com', password: adminPassword, role: 'security', isVerified: true });
   const student = await User.create({ name: 'Student User', email: 'student@campus.com', password: adminPassword, role: 'student', registrationNumber: 'STU-001', isVerified: true });
 
-  const areaA = await ParkingArea.create({ name: 'Zone A', description: 'Student parking', totalSlots: 40, openingTime: '08:00', closingTime: '18:00', availableSlots: 3, reservedSlots: 3, occupiedSlots: 0, isActive: true });
+  const areaA = await ParkingArea.create({ name: 'Zone A', description: 'Student parking', totalSlots: 40, openingTime: '08:00', closingTime: '18:00', availableSlots: 6, reservedSlots: 0, occupiedSlots: 0, isActive: true });
   const areaB = await ParkingArea.create({ name: 'Zone B', description: 'Staff parking', totalSlots: 25, openingTime: '08:00', closingTime: '18:00', availableSlots: 4, reservedSlots: 0, occupiedSlots: 0, isActive: true });
 
   for (let i = 1; i <= 6; i += 1) {
-    await ParkingSlot.create({ slotNumber: `A${String(i).padStart(2, '0')}`, parkingArea: areaA._id, status: i % 2 === 0 ? 'reserved' : 'available', vehicleTypeAllowed: 'car' });
+    // Slots start available: a slot is only reserved or occupied by an actual reservation.
+    await ParkingSlot.create({ slotNumber: `A${String(i).padStart(2, '0')}`, parkingArea: areaA._id, status: 'available', vehicleTypeAllowed: 'car' });
   }
 
   for (let i = 1; i <= 4; i += 1) {
@@ -62,7 +66,8 @@ const seed = async () => {
   process.exit(0);
 };
 
-seed().catch((error) => {
-  console.error(error);
+seed().catch(async (error) => {
+  console.error(error.message);
+  await mongoose.disconnect().catch(() => {});
   process.exit(1);
 });

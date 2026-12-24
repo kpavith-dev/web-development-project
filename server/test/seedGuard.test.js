@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { assertSafeToSeed, resolveSeedPassword } from '../utils/seedGuard.js';
+import { assertEmptyOrResetConfirmed, assertSafeToSeed, resolveSeedPassword } from '../utils/seedGuard.js';
 
 describe('seed safety guard', () => {
   test('refuses to seed in production', () => {
@@ -17,6 +17,12 @@ describe('seed safety guard', () => {
     expect(() => assertSafeToSeed({ NODE_ENV: 'development', MONGO_URI: atlas })).toThrow(/non-local/);
     expect(() => assertSafeToSeed({ NODE_ENV: 'development', MONGO_URI: 'mongodb://db.example.edu:27017/x' })).toThrow(/non-local/);
     expect(() => assertSafeToSeed({ NODE_ENV: 'development', MONGO_URI: atlas, ALLOW_REMOTE_SEED: 'true' })).not.toThrow();
+  });
+
+  test('refuses to wipe a database that already has data unless --reset is given', () => {
+    expect(() => assertEmptyOrResetConfirmed({ existing: { users: 0, 'parking areas': 0, reservations: 0 }, reset: false })).not.toThrow();
+    expect(() => assertEmptyOrResetConfirmed({ existing: { users: 3, 'parking areas': 0, reservations: 0 }, reset: false })).toThrow(/already holds 3 users.*npm run seed -- --reset/);
+    expect(() => assertEmptyOrResetConfirmed({ existing: { users: 3, 'parking areas': 2, reservations: 5 }, reset: true })).not.toThrow();
   });
 
   test('uses a strong SEED_PASSWORD or generates a random one', () => {

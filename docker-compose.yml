@@ -1,10 +1,26 @@
 services:
   mongodb:
-    image: mongo:6.0-alpine
+    # The official image has no Alpine variant (mongo:6.0-alpine does not exist).
+    image: mongo:6.0
     container_name: campus-parking-db
     # A single-node replica set is required so the application can use MongoDB
     # multi-document transactions (used for reservation and security operations).
-    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    # With authentication on, mongod also requires a replica-set keyfile, so one is
+    # generated once into the config volume (same approach as docker-compose.test.yml).
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -eu
+        KEYFILE=/data/configdb/keyfile
+        if [ ! -f "$$KEYFILE" ]; then
+          head -c 756 /dev/urandom | base64 > "$$KEYFILE"
+        fi
+        chmod 400 "$$KEYFILE"
+        chown mongodb:mongodb "$$KEYFILE"
+        exec docker-entrypoint.sh "$$@"
+      - --
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/data/configdb/keyfile"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
@@ -14,8 +30,8 @@ services:
     networks:
       - campus-parking
     healthcheck:
-      # Wait for the replica set to be initialised before reporting healthy.
-      # rs.initiate() is idempotent so repeated calls are harmless.
+      # Initialises the replica set on first start (later runs find it initialised) and
+      # reports healthy only once this node is a writable primary, so the app starts after it.
       test:
         - "CMD-SHELL"
         - >
@@ -25,10 +41,11 @@ services:
           --authenticationDatabase admin
           --eval "
             try { rs.status() } catch(e) {
+              if (e.codeName !== 'NotYetInitialized') throw e;
               rs.initiate({ _id:'rs0', members:[{_id:0,host:'127.0.0.1:27017'}] })
             };
-            rs.status().ok
-          " | grep -q 1
+            if (!db.hello().isWritablePrimary) quit(1)
+          "
       interval: 10s
       timeout: 15s
       retries: 8
@@ -54,6 +71,8 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
       LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
       LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+      # General API requests per IP per 15 minutes; empty keeps the production default of 100.
+      API_RATE_LIMIT_MAX: ${API_RATE_LIMIT_MAX:-}
       CSP_CONNECT_SRC: ${CSP_CONNECT_SRC:-}
       CSP_IMG_SRC: ${CSP_IMG_SRC:-}
       # Swagger UI at /api/docs is off in production unless explicitly enabled.

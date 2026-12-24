@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaCalendarPlus,
@@ -46,6 +46,9 @@ const ReservationsPage = () => {
   const [loadingReservations, setLoadingReservations] = useState(true);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Set synchronously, so a second submit before the next render (double Enter) is ignored.
+  const submittingRef = useRef(false);
+  const [cancellingId, setCancellingId] = useState(null);
   const [editingReservation, setEditingReservation] = useState(null);
   const [feedbackReservation, setFeedbackReservation] = useState(null);
   const [feedback, setFeedback] = useState({ rating: 5, comment: '' });
@@ -64,8 +67,17 @@ const ReservationsPage = () => {
     }
   };
 
+  // Shown under the departure field instead of asking the API (which only answered with an error toast).
+  const timeRangeError = form.arrivalTime && form.departureTime && form.arrivalTime >= form.departureTime
+    ? 'Departure time must be after arrival time.'
+    : '';
+
   const loadSlots = useCallback(async () => {
     if (!form.bookingDate || !form.arrivalTime || !form.departureTime) return;
+    if (form.arrivalTime >= form.departureTime) {
+      setSlots([]);
+      return;
+    }
     setLoadingSlots(true);
     try {
       const { data } = await api.get('/slots', {
@@ -109,6 +121,7 @@ const ReservationsPage = () => {
 
   const reserve = async (event) => {
     event.preventDefault();
+    if (submittingRef.current || timeRangeError) return;
     if (!form.vehicle) {
       toast.error('Select a vehicle first.');
       return;
@@ -118,6 +131,7 @@ const ReservationsPage = () => {
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       if (editingReservation) await api.put(`/reservations/${editingReservation._id}`, form);
@@ -130,6 +144,7 @@ const ReservationsPage = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || 'Reservation could not be created.');
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -154,13 +169,16 @@ const ReservationsPage = () => {
   };
 
   const cancelReservation = async (id) => {
-    if (!window.confirm('Cancel this reservation?')) return;
+    if (cancellingId || !window.confirm('Cancel this reservation?')) return;
+    setCancellingId(id);
     try {
       await api.delete(`/reservations/${id}`);
       toast.success('Reservation cancelled.');
-      loadReservations();
+      await loadReservations();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not cancel reservation.');
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -247,6 +265,7 @@ const ReservationsPage = () => {
                 required
                 value={form.departureTime}
                 onChange={(event) => setForm({ ...form, departureTime: event.target.value, slot: '' })}
+                error={timeRangeError}
                 leftIcon={<FaClock className="text-sm" />}
               />
               <div className="w-full space-y-1.5">
@@ -306,11 +325,13 @@ const ReservationsPage = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            {/* Stacked on phones so neither label is cut off; one row from 640px. */}
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-end">
               <Button
                 type="button"
                 variant="ghost"
                 size="md"
+                className="w-full sm:w-auto"
                 onClick={() => {
                   setShowForm(false);
                   setEditingReservation(null);
@@ -324,6 +345,7 @@ const ReservationsPage = () => {
                 type="submit"
                 variant="primary"
                 size="md"
+                className="w-full sm:w-auto"
                 loading={submitting}
                 loadingText={editingReservation ? 'Saving...' : 'Booking...'}
                 leftIcon={editingReservation ? <FaCheck /> : <FaCalendarPlus />}
@@ -464,6 +486,9 @@ const ReservationsPage = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => cancelReservation(reservation._id)}
+                      loading={cancellingId === reservation._id}
+                      loadingText="Cancelling..."
+                      disabled={Boolean(cancellingId)}
                       leftIcon={<FaTimes className="text-xs" />}
                       className="!border-rose-500/40 !text-rose-300 hover:!bg-rose-500/10 hover:!border-rose-400"
                     >

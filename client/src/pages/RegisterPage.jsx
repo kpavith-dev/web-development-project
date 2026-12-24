@@ -115,6 +115,7 @@ const RegisterPage = () => {
             </p>
           </div>
           <Select
+            aria-label="Account type"
             value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value })}
             leftIcon={<FaUserTag className="text-text-muted" />}

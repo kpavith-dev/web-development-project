@@ -3,7 +3,7 @@ import express from 'express';
 import request from 'supertest';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { apiLimiter, authLimiter, reservationLimiter, verificationEmailLimiter } from '../middleware/rateLimitMiddleware.js';
+import { apiLimiter, authLimiter, reservationLimiter, verificationEmailLimiter, resolveApiRateLimit } from '../middleware/rateLimitMiddleware.js';
 import { resolveTrustProxy } from '../app.js';
 import { LOCAL_UPLOAD_ROOT } from '../services/storage/index.js';
 
@@ -13,6 +13,7 @@ const __dirname = path.dirname(__filename);
 describe('Rate limit middleware behavior, proxy safety, and upload configuration', () => {
   const originalEnv = process.env.NODE_ENV;
   const originalTrustProxy = process.env.TRUST_PROXY;
+  const originalApiLimit = process.env.API_RATE_LIMIT_MAX;
 
   const resetAllLimiterKeys = async () => {
     const ips = ['127.0.0.1', '::ffff:127.0.0.1', '::1', '203.0.113.1', '203.0.113.2', '203.0.113.195'];
@@ -34,6 +35,11 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
       process.env.TRUST_PROXY = originalTrustProxy;
     } else {
       delete process.env.TRUST_PROXY;
+    }
+    if (originalApiLimit !== undefined) {
+      process.env.API_RATE_LIMIT_MAX = originalApiLimit;
+    } else {
+      delete process.env.API_RATE_LIMIT_MAX;
     }
     await resetAllLimiterKeys();
   });
@@ -105,6 +111,42 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
     const blockedRes = await request(app).post('/auth/resend-verification').send({ email: 'someone@test.local' });
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.body).toEqual({ success: false, message: 'Too many verification email requests. Please try again later.' });
+  });
+
+  it('keeps 100 API requests per window outside development and allows an explicit override', () => {
+    expect(resolveApiRateLimit({ NODE_ENV: 'production' })).toBe(100);
+    expect(resolveApiRateLimit({})).toBe(100);
+    expect(resolveApiRateLimit({ NODE_ENV: 'development' })).toBe(1000);
+    expect(resolveApiRateLimit({ NODE_ENV: 'production', API_RATE_LIMIT_MAX: '300' })).toBe(300);
+    expect(resolveApiRateLimit({ NODE_ENV: 'development', API_RATE_LIMIT_MAX: '50' })).toBe(50);
+    for (const invalid of ['', '0', '-5', '2.5', 'lots']) {
+      expect(resolveApiRateLimit({ NODE_ENV: 'production', API_RATE_LIMIT_MAX: invalid })).toBe(100);
+    }
+  });
+
+  it('blocks the general API limiter at API_RATE_LIMIT_MAX with a JSON error the client can show', async () => {
+    process.env.NODE_ENV = 'production';
+    process.env.API_RATE_LIMIT_MAX = '3';
+    const app = express();
+    app.use('/api/', apiLimiter);
+    app.get('/api/ping', (_req, res) => res.json({ success: true }));
+
+    for (let i = 1; i <= 3; i++) {
+      expect((await request(app).get('/api/ping')).status).toBe(200);
+    }
+    const blockedRes = await request(app).get('/api/ping');
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.body).toEqual({ success: false, message: 'Too many requests from this IP, please try again later.' });
+  });
+
+  it('answers rejected sign-in attempts with a JSON message', async () => {
+    process.env.NODE_ENV = 'production';
+    const app = express();
+    app.post('/auth/login', authLimiter, (_req, res) => res.status(401).json({ success: false, message: 'Invalid credentials' }));
+    for (let i = 1; i <= 5; i++) await request(app).post('/auth/login').send({});
+    const blockedRes = await request(app).post('/auth/login').send({});
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.body).toEqual({ success: false, message: 'Too many login attempts, please try again later.' });
   });
 
   it('resolves TRUST_PROXY configuration correctly and safely', () => {

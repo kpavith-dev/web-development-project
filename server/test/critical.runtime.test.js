@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
@@ -25,6 +25,13 @@ const testUri = process.env.MONGO_TEST_URI?.trim();
 const runtime = testUri ? describe : describe.skip;
 const tokenFor = (user, options = {}) => jwt.sign({ id: user._id.toString() }, process.env.JWT_SECRET, { expiresIn: '1h', ...options });
 const tomorrow = () => campusDateKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
+// Pins the campus clock (Asia/Colombo) for tests whose outcome depends on the time of day.
+// Without it, the grace-window test failed between 00:00 and 00:19 and the arrival-window
+// tests failed in the last minutes before midnight.
+const pinCampusClock = (time) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(`2027-03-10T${time}:00+05:30`));
+};
 const finiteValues = (value) => Object.values(value).every((entry) => (entry && typeof entry === 'object' ? finiteValues(entry) : entry !== undefined && (typeof entry !== 'number' || Number.isFinite(entry))));
 
 runtime('critical runtime flows on isolated replica-set database', () => {
@@ -52,6 +59,7 @@ runtime('critical runtime flows on isolated replica-set database', () => {
     area = await ParkingArea.create({ name: 'Runtime Area', totalSlots: 5, openingTime: '00:00', closingTime: '23:59' });
     slot = await ParkingSlot.create({ slotNumber: 'RT-01', parkingArea: area._id, vehicleTypeAllowed: 'car', status: 'available' });
   });
+  afterEach(() => { vi.useRealTimers(); });
   afterAll(async () => { await mongoose.disconnect(); });
 
   test('accepts exactly one genuinely concurrent overlapping booking', async () => {
@@ -376,6 +384,7 @@ runtime('critical runtime flows on isolated replica-set database', () => {
   });
 
   test('blocks QR replay and records a successful security lifecycle without raw JWT', async () => {
+    pinCampusClock('12:00');
     const vehicle = await createVerifiedVehicle(student, 'QR');
     const arrivalTime = campusTime();
     const reservation = await createReservation({ vehicle, arrivalTime, departureTime: '23:59', id: 'RES-QR-RUNTIME' });
@@ -395,6 +404,7 @@ runtime('critical runtime flows on isolated replica-set database', () => {
   });
 
   test('rejects invalid QR claims and security actions outside the arrival window', async () => {
+    pinCampusClock('12:00');
     const vehicle = await createVerifiedVehicle(student, 'EARLY');
     const reservation = await createReservation({ vehicle, arrivalTime: '23:58', departureTime: '23:59', id: 'RES-EARLY-RUNTIME' });
     const valid = { reservationId: reservation.reservationId, userId: student._id.toString(), slotId: slot._id.toString(), vehicleId: vehicle._id.toString(), type: 'parking-pass' };
@@ -405,6 +415,7 @@ runtime('critical runtime flows on isolated replica-set database', () => {
   });
 
   test('rejects check-in after the grace window has elapsed', async () => {
+    pinCampusClock('12:00');
     const vehicle = await createVerifiedVehicle(student, 'LATE');
     const [hour, minute] = campusTime().split(':').map(Number);
     const pastMinutes = Math.max(0, hour * 60 + minute - 20);

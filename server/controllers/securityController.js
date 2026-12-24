@@ -6,6 +6,7 @@ import Notification from '../models/Notification.js';
 import { emitSlotUpdate } from '../socket.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import { campusDateBounds, campusDateKey, campusDateTime, campusTime } from '../utils/campusTime.js';
+import { isTransactionUnsupportedError, TRANSACTIONS_REQUIRED_MESSAGE } from '../utils/mongoTransactions.js';
 
 const INVALID_PASS = 'Invalid or expired parking pass.';
 const RESERVATION_REFERENCE = /^RES-[a-zA-Z0-9-]{1,120}$/;
@@ -49,7 +50,7 @@ const isWithinArrivalWindow = (reservation, now) => {
 const withSecurityTransaction = async (work) => {
   const session = await mongoose.startSession();
   try { let result; await session.withTransaction(async () => { result = await work(session); }); return result; }
-  catch (error) { if (/Transaction numbers are only allowed|replica set|transaction/i.test(error.message)) return { error: 'Security actions require MongoDB transactions. Configure MongoDB as a replica set.', status: 503 }; throw error; }
+  catch (error) { if (isTransactionUnsupportedError(error)) return { error: TRANSACTIONS_REQUIRED_MESSAGE, status: 503 }; throw error; }
   finally { await session.endSession(); }
 };
 
@@ -102,7 +103,10 @@ const performSecurityAction = async (req, res, action) => {
     if (result?.error) return sendError(res, result.error, result.status || 500);
     emitSlotUpdate(result.slot);
     return sendSuccess(res, result.reservation, action === 'check-in' ? 'Check-in approved.' : 'Check-out approved.');
-  } catch (error) { return sendError(res, error.message === INVALID_PASS ? INVALID_PASS : (error.message || 'Unable to complete security action.'), error.status || 500); }
+  } catch (error) {
+    // Business-rule errors carry a status; anything else (e.g. a database error) stays generic.
+    return sendError(res, error.status ? error.message : 'Unable to complete security action.', error.status || 500);
+  }
 };
 
 export const checkIn = (req, res) => performSecurityAction(req, res, 'check-in');

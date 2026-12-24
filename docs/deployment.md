@@ -34,6 +34,7 @@ Copy `.env.example` to `.env`; do not commit it. Replace every placeholder.
 | `VITE_SOCKET_URL` | Compiled Socket.IO origin. Leave empty for same-origin Compose hosting; use the public API origin for split hosting. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Outgoing email for account verification and password resets. Required for sign-ups: new accounts cannot sign in until they open the emailed link. When upgrading an existing database, run `npm run migrate:verify-existing-users` once (see the README). |
 | `STORAGE_DRIVER`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_FORCE_PATH_STYLE`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`, `S3_KEY_PREFIX` | Vehicle photo storage. `local` (default) writes to the `app_uploads` volume; `s3` uses an S3-compatible bucket and is required when running more than one app container. See the README "File storage" section. |
+| `API_RATE_LIMIT_MAX` | General API requests allowed per client IP per 15 minutes. Empty keeps the production default of `100`. Sign-in failures (5 per 15 minutes) and reservation creation (10 per minute) have their own fixed limits. Raise it if many users share one address (NAT, campus proxy) or users see "Too many requests" in normal use. |
 | `TRUST_PROXY` | Reverse proxy trust configuration (`1`, `loopback`, or proxy IP subnet). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |
 | `TZ` | Compose and the image use `Asia/Colombo` for container jobs and logs. |
 

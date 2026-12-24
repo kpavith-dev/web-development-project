@@ -24,6 +24,18 @@ export const assertSafeToSeed = (env = process.env) => {
   }
 };
 
+/**
+ * Seeding replaces data. Unless --reset is given, only seed a database with no accounts, parking
+ * areas, or reservations yet, so running the command again (or against the wrong local database)
+ * cannot silently wipe someone's work. existing maps a label to a document count.
+ */
+export const assertEmptyOrResetConfirmed = ({ existing, reset }) => {
+  const present = Object.entries(existing).filter(([, count]) => count > 0);
+  if (!present.length || reset) return;
+  const summary = present.map(([label, count]) => `${count} ${label}`).join(', ');
+  throw new Error(`Refusing to seed: this database already holds ${summary}. Seeding deletes them. If the database is disposable, re-run with: npm run seed -- --reset`);
+};
+
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{10,}$/;
 
 /**

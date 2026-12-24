@@ -18,6 +18,15 @@ const MainLayout = ({ children }) => {
   const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
+    if (!open) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
+
+  useEffect(() => {
     let isMounted = true;
     api
       .get('/notifications')

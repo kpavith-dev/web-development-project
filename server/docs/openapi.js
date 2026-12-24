@@ -312,7 +312,7 @@ export const openApiSpec = {
   paths: {
     '/health': {
       get: op({ tag: 'System', summary: 'Health check (works without a database)', auth: false, responses: {
-        200: { description: 'Service status', content: json({ type: 'object', properties: { success: { type: 'boolean' }, service: { type: 'string' }, database: { type: 'string', enum: ['connected', 'unavailable'] } } }) }
+        200: { description: 'Service status', content: json({ type: 'object', properties: { success: { type: 'boolean' }, service: { type: 'string' }, database: { type: 'string', enum: ['connected', 'unavailable'] }, transactions: { type: 'string', enum: ['supported', 'unavailable', 'unknown'], description: 'Whether MongoDB can run the transactions that bookings and check-in/check-out need (checked at startup). unavailable means it is not a replica set or has no writable primary.' } } }) }
       } })
     },
 

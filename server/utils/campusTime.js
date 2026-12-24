@@ -43,6 +43,15 @@ export const campusDateBounds = (value) => {
   return { date, nextDate: new Date(date.getTime() + 24 * 60 * 60 * 1000) };
 };
 
+/**
+ * The current campus month so far: from the 1st up to the end of today, as stored bookingDate
+ * bounds. Used for "this month" on the dashboard and in monthly reports so both count the same.
+ */
+export const campusMonthToDate = (value = new Date()) => {
+  const { date, nextDate } = campusDateBounds(value);
+  return { start: new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)), end: nextDate };
+};
+
 // Sri Lanka has a fixed UTC+05:30 offset and does not observe daylight saving time.
 export const campusDateTime = (bookingDate, time) => {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time || '')) return null;
