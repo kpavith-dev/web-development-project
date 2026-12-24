@@ -49,11 +49,11 @@ export const AuthProvider = ({ children }) => {
     return data;
   }, [saveSession]);
 
+  // Registration does not sign the user in: the account must be verified by email first.
   const register = useCallback(async (details) => {
     const { data } = await api.post('/auth/register', details);
-    saveSession(data.data);
     return data;
-  }, [saveSession]);
+  }, []);
 
   const logout = useCallback(async () => {
     try {

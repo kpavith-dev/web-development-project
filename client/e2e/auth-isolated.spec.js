@@ -158,9 +158,11 @@ test.describe.serial('Isolated database-backed registration and login E2E tests'
     expect(registerResponse.status()).toBe(201);
     const registerBody = await registerResponse.json();
     expect(registerBody.success).toBe(true);
-    expect(registerBody.message).toBe('Registration successful');
+    expect(registerBody.message).toBe('Registration successful. Check your email for a link to verify your account.');
     expect(registerBody.data).toBeDefined();
-    expect(registerBody.data.token).toBeTruthy();
+    // Registration no longer signs the user in; the emailed link must be opened first.
+    expect(registerBody.data.token).toBeUndefined();
+    expect(registerBody.data.verificationRequired).toBe(true);
     expect(registerBody.data.user.email).toBe(testStudent.email.toLowerCase());
     expect(registerBody.data.user.name).toBe(testStudent.name);
     expect(registerBody.data.user.role).toBe('student');
@@ -173,28 +175,19 @@ test.describe.serial('Isolated database-backed registration and login E2E tests'
       page.locator('.Toastify__toast', { hasText: 'Registration successful' })
     ).toBeVisible();
 
-    // Verify navigation to dashboard
-    await expect(page).toHaveURL(/\/dashboard$/);
+    // Verify the "check your email" state replaces the form and no session is stored
+    await expect(page).toHaveURL(/\/register$/);
+    await expect(page.getByRole('heading', { name: 'Check your email', level: 1 })).toBeVisible();
+    await expect(page.getByRole('status').getByText(testStudent.email.toLowerCase())).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Resend verification email' })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('parking_token'))).toBeNull();
 
-    // Verify authenticated state displayed in MainLayout
-    await expect(page.getByText('Signed in as')).toBeVisible();
-    await expect(page.locator('aside').getByText(testStudent.name)).toBeVisible();
-    await expect(page.locator('header').getByText(testStudent.name)).toBeVisible();
-    await expect(page.locator('aside').getByText('student', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /sign out/i })).toBeVisible();
-
-    // Verify token and user stored in localStorage
-    const storedToken = await page.evaluate(() => localStorage.getItem('parking_token'));
-    const storedUser = await page.evaluate(() => JSON.parse(localStorage.getItem('parking_user') || 'null'));
-    expect(storedToken).toBe(registerBody.data.token);
-    expect(storedUser?.email).toBe(testStudent.email.toLowerCase());
-    expect(storedUser?.role).toBe('student');
-
-    // Confirm record exists in isolated MongoDB test database
+    // Confirm record exists in isolated MongoDB test database, awaiting verification
     const dbUser = await User.findOne({ email: testStudent.email.toLowerCase() });
     expect(dbUser).not.toBeNull();
     expect(dbUser.name).toBe(testStudent.name);
     expect(dbUser.role).toBe('student');
+    expect(dbUser.isVerified).toBe(false);
   });
 
   test('2. Verify duplicate registration is handled correctly and rejected safely', async ({ page }) => {
@@ -274,6 +267,9 @@ test.describe.serial('Isolated database-backed registration and login E2E tests'
   });
 
   test('4. Log in with the registered test student account through the UI and verify authenticated state', async ({ page }) => {
+    // The emailed-link flow is covered by email-verification.spec.js; here we only need a verified account.
+    await User.updateOne({ email: testStudent.email.toLowerCase() }, { $set: { isVerified: true } });
+
     await page.goto('/login');
     await expect(page).toHaveURL(/\/login$/);
 

@@ -125,7 +125,7 @@ const DashboardPage = () => {
             value={value}
             icon={icon}
             glow={glow}
-            className="group transition-all duration-200 hover:border-white/20"
+            className="group transition-all duration-200 hover:border-contrast/20"
           />
         ))}
       </div>
@@ -148,7 +148,7 @@ const DashboardPage = () => {
                 {reservations.slice(0, 6).map((reservation) => (
                   <div
                     key={reservation._id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-canvas-subtle/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-cyan-500/30 hover:bg-card-hover/40"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-contrast/5 bg-canvas-subtle/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-cyan-500/30 hover:bg-card-hover/40"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-text-main text-sm sm:text-base">
@@ -173,8 +173,8 @@ const DashboardPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-canvas-subtle/40 px-6 py-10 text-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/5 bg-secondary/80 text-text-muted shadow-inner-depth">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-contrast/10 bg-canvas-subtle/40 px-6 py-10 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-contrast/5 bg-secondary/80 text-text-muted shadow-inner-depth">
                   <FaClock className="text-xl text-text-muted" />
                 </div>
                 <p className="text-sm font-medium text-text-secondary">
@@ -198,7 +198,7 @@ const DashboardPage = () => {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="relative overflow-hidden rounded-xl border border-white/5 bg-canvas-subtle/70 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-cyan-500/20">
+              <div className="relative overflow-hidden rounded-xl border border-contrast/5 bg-canvas-subtle/70 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-cyan-500/20">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent" />
                 <div className="mb-4 flex items-end justify-between gap-2">
                   <div>
@@ -213,7 +213,7 @@ const DashboardPage = () => {
                     {stats.availableSlots ?? 0} of {activeSlots} active slots
                   </p>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas-deep border border-white/5 shadow-inner-depth p-[1px]">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas-deep border border-contrast/5 shadow-inner-depth p-[1px]">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 shadow-[0_0_10px_rgba(34,211,238,0.35)] transition-all duration-500"
                     style={{ width: `${availability}%` }}
@@ -221,7 +221,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              <div className="relative overflow-hidden rounded-xl border border-white/5 bg-canvas-subtle/70 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-blue-500/20">
+              <div className="relative overflow-hidden rounded-xl border border-contrast/5 bg-canvas-subtle/70 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-blue-500/20">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/20 to-transparent" />
                 <div className="mb-4 flex items-end justify-between gap-2">
                   <div>
@@ -236,7 +236,7 @@ const DashboardPage = () => {
                     {(stats.occupiedSlots ?? 0) + (stats.reservedSlots ?? 0)} occupied or reserved
                   </p>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas-deep border border-white/5 shadow-inner-depth p-[1px]">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas-deep border border-contrast/5 shadow-inner-depth p-[1px]">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-500 shadow-[0_0_10px_rgba(59,130,246,0.35)] transition-all duration-500"
                     style={{ width: `${utilization}%` }}
@@ -246,7 +246,7 @@ const DashboardPage = () => {
             </div>
           </div>
 
-          <div className="mt-5 flex items-center gap-2 pt-3 border-t border-white/5 text-xs sm:text-sm text-text-secondary">
+          <div className="mt-5 flex items-center gap-2 pt-3 border-t border-contrast/5 text-xs sm:text-sm text-text-secondary">
             <FaCheckCircle className="h-4 w-4 shrink-0 text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.4)]" />
             <span>Utilization counts active slots that are occupied or reserved.</span>
           </div>

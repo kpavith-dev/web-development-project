@@ -52,15 +52,15 @@ const NotificationDropdown = ({
       ref={dropdownRef}
       role="dialog"
       aria-label="Notifications"
-      className="absolute right-0 top-12 z-50 w-80 sm:w-96 rounded-2xl border border-white/10 bg-[#0E172B]/95 p-4 shadow-3d-lg backdrop-blur-2xl transition-all duration-200 animate-in fade-in zoom-in-95"
+      className="absolute right-0 top-12 z-50 w-80 sm:w-96 rounded-2xl border border-contrast/10 bg-panel/95 p-4 shadow-3d-lg backdrop-blur-2xl transition-all duration-200 animate-in fade-in zoom-in-95"
     >
       {/* Top inner bevel highlight */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
 
       {/* Dropdown Header */}
-      <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-3">
+      <div className="mb-3 flex items-center justify-between border-b border-contrast/[0.06] pb-3">
         <div className="flex items-center gap-2">
-          <p className="font-semibold text-white text-sm">
+          <p className="font-semibold text-text-main text-sm">
             Notifications ({unreadCount} unread)
           </p>
           {unreadCount > 0 && (
@@ -91,12 +91,12 @@ const NotificationDropdown = ({
                 onClick={() => markRead(notification)}
                 className={`group relative w-full rounded-xl p-3 text-left transition-all duration-200 border ${
                   isRead
-                    ? 'border-white/[0.04] bg-white/[0.02] text-slate-400 hover:bg-white/[0.05] hover:border-white/10'
+                    ? 'border-contrast/[0.04] bg-contrast/[0.02] text-slate-400 hover:bg-contrast/[0.05] hover:border-contrast/10'
                     : 'border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-primary-950/30 to-secondary/40 text-slate-200 shadow-[0_0_15px_-4px_rgba(34,211,238,0.2)] hover:border-cyan-400/50'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className={`text-sm font-medium leading-snug ${isRead ? 'text-slate-300' : 'text-white'}`}>
+                  <p className={`text-sm font-medium leading-snug ${isRead ? 'text-slate-300' : 'text-text-main'}`}>
                     {notification.title}
                   </p>
                   {!isRead && (

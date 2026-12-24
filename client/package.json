@@ -26,6 +26,7 @@
     "socket.io-client": "4.8.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
     "@playwright/test": "1.64.1",
     "@vitejs/plugin-react": "6.4.0",

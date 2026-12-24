@@ -3,9 +3,9 @@ import express from 'express';
 import request from 'supertest';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { apiLimiter, authLimiter, reservationLimiter } from '../middleware/rateLimitMiddleware.js';
+import { apiLimiter, authLimiter, reservationLimiter, verificationEmailLimiter } from '../middleware/rateLimitMiddleware.js';
 import { resolveTrustProxy } from '../app.js';
-import { vehicleUploadDir } from '../routes/vehicleRoutes.js';
+import { LOCAL_UPLOAD_ROOT } from '../services/storage/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,6 +20,7 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
       if (typeof authLimiter.resetKey === 'function') await authLimiter.resetKey(ip);
       if (typeof apiLimiter.resetKey === 'function') await apiLimiter.resetKey(ip);
       if (typeof reservationLimiter.resetKey === 'function') await reservationLimiter.resetKey(ip);
+      if (typeof verificationEmailLimiter.resetKey === 'function') await verificationEmailLimiter.resetKey(ip);
     }
   };
 
@@ -90,6 +91,22 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
     expect(blockedRes.status).toBe(429);
   });
 
+  it('limits verification email requests per IP, counting successful requests too', async () => {
+    process.env.NODE_ENV = 'production';
+    const app = express();
+    // The real endpoint always answers 200 (to avoid account enumeration), so successes must count.
+    app.post('/auth/resend-verification', verificationEmailLimiter, (_req, res) => res.json({ success: true }));
+
+    for (let i = 1; i <= 5; i++) {
+      const res = await request(app).post('/auth/resend-verification').send({ email: 'someone@test.local' });
+      expect(res.status).toBe(200);
+    }
+
+    const blockedRes = await request(app).post('/auth/resend-verification').send({ email: 'someone@test.local' });
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.body).toEqual({ success: false, message: 'Too many verification email requests. Please try again later.' });
+  });
+
   it('resolves TRUST_PROXY configuration correctly and safely', () => {
     expect(resolveTrustProxy(undefined)).toBe(false);
     expect(resolveTrustProxy('')).toBe(false);
@@ -130,9 +147,9 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
     expect(res.body.ip).toBe('203.0.113.195');
   });
 
-  it('uses a stable absolute vehicle upload path matching the Express static mount', () => {
-    expect(path.isAbsolute(vehicleUploadDir)).toBe(true);
-    const expectedPath = path.resolve(__dirname, '..', 'uploads', 'vehicles');
-    expect(path.normalize(vehicleUploadDir)).toBe(path.normalize(expectedPath));
+  it('uses a stable absolute local upload root, which app.js serves at /uploads', () => {
+    expect(path.isAbsolute(LOCAL_UPLOAD_ROOT)).toBe(true);
+    const expectedPath = path.resolve(__dirname, '..', 'uploads');
+    expect(path.normalize(LOCAL_UPLOAD_ROOT)).toBe(path.normalize(expectedPath));
   });
 });

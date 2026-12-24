@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import crypto from 'crypto';
 import fs from 'fs';
+import path from 'path';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
@@ -8,7 +9,7 @@ import bcrypt from 'bcryptjs';
 import { createApp } from '../app.js';
 import User from '../models/User.js';
 import Vehicle from '../models/Vehicle.js';
-import { vehicleUploadDir } from '../routes/vehicleRoutes.js';
+import { LOCAL_UPLOAD_ROOT, setStorage } from '../services/storage/index.js';
 import { connectTestDatabase, assertSafeTestConnection } from './testDbGuard.js';
 
 const testUri = process.env.MONGO_TEST_URI?.trim();
@@ -35,7 +36,7 @@ runtime('Auth hardening: token lifetime, revocation, lockout, and upload validat
   beforeEach(async () => {
     assertSafeTestConnection(mongoose.connection);
     await Promise.all([User.deleteMany({}), Vehicle.deleteMany({})]);
-    student = await User.create({ name: 'Locked Out', email: 'lockout@test.local', password: await bcrypt.hash(password, 10), role: 'student' });
+    student = await User.create({ name: 'Locked Out', email: 'lockout@test.local', password: await bcrypt.hash(password, 10), role: 'student', isVerified: true });
   });
   afterEach(() => {
     delete process.env.JWT_EXPIRES_IN;
@@ -125,14 +126,18 @@ runtime('Auth hardening: token lifetime, revocation, lockout, and upload validat
 
   describe('vehicle image uploads', () => {
     const vehicleFields = { vehicleNumber: 'UPL-1001', vehicleType: 'car', vehicleBrand: 'Toyota', model: 'Aqua', color: 'Blue' };
+    // Tests use the default local driver (STORAGE_DRIVER unset).
+    const vehicleUploadDir = path.join(LOCAL_UPLOAD_ROOT, 'vehicles');
     const filesBefore = () => new Set(fs.existsSync(vehicleUploadDir) ? fs.readdirSync(vehicleUploadDir) : []);
     const newFiles = (before) => [...filesBefore()].filter((name) => !before.has(name));
-    const post = async (buffer, filename, contentType) => {
+    const fileForUrl = (url) => path.join(LOCAL_UPLOAD_ROOT, url.replace(/^\/uploads\//, ''));
+    const post = async (buffer, filename, contentType, fields = vehicleFields) => {
       const { token } = (await login()).body.data;
       let req = request(app).post('/api/vehicles').set(bearer(token));
-      for (const [key, value] of Object.entries(vehicleFields)) req = req.field(key, value);
+      for (const [key, value] of Object.entries(fields)) req = req.field(key, value);
       return req.attach('image', buffer, { filename, contentType });
     };
+    afterEach(() => setStorage(undefined));
 
     test('rejects a script disguised as a PNG and deletes it from disk', async () => {
       const before = filesBefore();
@@ -158,7 +163,44 @@ runtime('Auth hardening: token lifetime, revocation, lockout, and upload validat
       const [saved] = newFiles(before);
       expect(saved).toMatch(/^\d+-[0-9a-f]{16}\.png$/);
       expect(res.body.data.imageUrl).toBe(`/uploads/vehicles/${saved}`);
+      expect(fs.readFileSync(fileForUrl(res.body.data.imageUrl)).equals(PNG_BYTES)).toBe(true);
+      // Served by the existing static mount.
+      const served = await request(app).get(res.body.data.imageUrl);
+      expect(served.status).toBe(200);
+      expect(served.headers['content-type']).toBe('image/png');
       fs.rmSync(`${vehicleUploadDir}/${saved}`, { force: true });
+    });
+
+    test('stores nothing when the rest of the request is invalid', async () => {
+      const before = filesBefore();
+      const res = await post(PNG_BYTES, 'car.png', 'image/png', { ...vehicleFields, vehicleNumber: '!!' });
+      expect(res.status).toBe(400);
+      expect(newFiles(before)).toEqual([]);
+    });
+
+    test('deletes the old photo when it is replaced and the photo when the vehicle is deleted', async () => {
+      const created = await post(PNG_BYTES, 'first.png', 'image/png');
+      const firstFile = fileForUrl(created.body.data.imageUrl);
+      expect(fs.existsSync(firstFile)).toBe(true);
+
+      const { token } = (await login()).body.data;
+      const replaced = await request(app).put(`/api/vehicles/${created.body.data._id}`).set(bearer(token)).attach('image', PNG_BYTES, { filename: 'second.png', contentType: 'image/png' });
+      expect(replaced.status).toBe(200);
+      const secondFile = fileForUrl(replaced.body.data.imageUrl);
+      expect(secondFile).not.toBe(firstFile);
+      expect(fs.existsSync(firstFile)).toBe(false);
+      expect(fs.existsSync(secondFile)).toBe(true);
+
+      expect((await request(app).delete(`/api/vehicles/${created.body.data._id}`).set(bearer(token))).status).toBe(200);
+      expect(fs.existsSync(secondFile)).toBe(false);
+    });
+
+    test('answers 503 and creates no vehicle when the storage backend is down', async () => {
+      setStorage({ driver: 'broken', save: async () => { throw new Error('bucket unreachable'); }, remove: async () => {}, keyFromUrl: () => null });
+      const res = await post(PNG_BYTES, 'car.png', 'image/png');
+      expect(res.status).toBe(503);
+      expect(res.body.message).toBe('Unable to store the image right now. Please try again later.');
+      expect(await Vehicle.countDocuments()).toBe(0);
     });
   });
 });

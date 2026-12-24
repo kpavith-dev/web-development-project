@@ -90,7 +90,7 @@ const SecurityPage = () => {
           <div className="flex items-center gap-4">
             {/* 3D Glowing Shield Emblem */}
             <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/90 backdrop-blur-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-panel-deep/90 backdrop-blur-sm">
                 <FaShieldAlt className="h-6 w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
               </div>
             </div>
@@ -116,7 +116,7 @@ const SecurityPage = () => {
         {/* Left Column: Verification Terminal inside Card3D */}
         <Card3D as="section" elevation="md" aria-labelledby="verification-terminal-heading" className="flex flex-col justify-between">
           <div>
-            <div className="mb-6 flex items-center justify-between border-b border-white/5 pb-4">
+            <div className="mb-6 flex items-center justify-between border-b border-contrast/5 pb-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/40 text-cyan-accent shadow-[0_0_12px_-2px_rgba(34,211,238,0.25)]">
                   <FaQrcode className="text-base" />
@@ -173,7 +173,7 @@ const SecurityPage = () => {
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
                       Verified reservation
                     </h3>
-                    <p className="mt-1 text-lg font-bold tracking-tight text-white">
+                    <p className="mt-1 text-lg font-bold tracking-tight text-text-main">
                       {result.reservationId}
                     </p>
                   </div>
@@ -187,7 +187,7 @@ const SecurityPage = () => {
                   </Badge>
                 </div>
 
-                <div className="mt-4 grid gap-2.5 rounded-xl border border-white/5 bg-secondary/50 p-4 text-sm sm:grid-cols-2">
+                <div className="mt-4 grid gap-2.5 rounded-xl border border-contrast/5 bg-secondary/50 p-4 text-sm sm:grid-cols-2">
                   <p>
                     <span className="text-text-secondary">User:</span>{' '}
                     <span className="font-medium text-text-main">
@@ -269,7 +269,7 @@ const SecurityPage = () => {
           className="flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+            <div className="flex items-center justify-between border-b border-contrast/5 pb-4 mb-4">
               <div>
                 <h2 id="todays-reservations-heading" className="text-lg font-semibold tracking-tight text-text-main">
                   Today&apos;s reservations
@@ -284,7 +284,7 @@ const SecurityPage = () => {
             </div>
 
             {loading ? (
-              <div className="mt-5 flex items-center justify-center rounded-2xl border border-white/5 bg-secondary/40 py-10 text-text-secondary">
+              <div className="mt-5 flex items-center justify-center rounded-2xl border border-contrast/5 bg-secondary/40 py-10 text-text-secondary">
                 <div className="flex items-center gap-3">
                   <div className="h-5 w-5 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
                   <span className="text-sm font-medium text-text-secondary">Loading reservations...</span>
@@ -297,7 +297,7 @@ const SecurityPage = () => {
                     key={reservation._id}
                     elevation="sm"
                     interactive
-                    className="border-white/5 bg-secondary/60 hover:border-cyan-500/30 [&>div.p-6]:!p-3.5 sm:[&>div.p-6]:!p-4"
+                    className="border-contrast/5 bg-secondary/60 hover:border-cyan-500/30 [&>div.p-6]:!p-3.5 sm:[&>div.p-6]:!p-4"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
@@ -321,8 +321,8 @@ const SecurityPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-secondary/30 p-8 text-center text-text-secondary">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 text-text-muted">
+              <div className="mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed border-contrast/10 bg-secondary/30 p-8 text-center text-text-secondary">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-contrast/5 text-text-muted">
                   <FaClock className="text-xl" />
                 </div>
                 <p className="text-sm text-text-secondary">

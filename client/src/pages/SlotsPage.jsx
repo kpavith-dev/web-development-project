@@ -222,13 +222,13 @@ const SlotsPage = () => {
           <div className="flex items-center gap-4">
             {/* 3D Glowing Parking Emblem */}
             <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/90 backdrop-blur-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-panel-deep/90 backdrop-blur-sm">
                 <FaParking className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
               </div>
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main">
                   Parking slots
                 </h1>
                 <span className="hidden sm:inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" />
@@ -355,7 +355,7 @@ const SlotsPage = () => {
                           </Badge>
                         )}
                       </div>
-                      <h2 className="text-xl font-bold tracking-tight text-white">
+                      <h2 className="text-xl font-bold tracking-tight text-text-main">
                         {slot.slotNumber}
                       </h2>
                     </div>
@@ -393,8 +393,8 @@ const SlotsPage = () => {
                   </div>
 
                   {/* Card Details */}
-                  <div className="mt-4 space-y-2 pt-3 border-t border-white/5">
-                    <div className="flex items-center justify-between rounded-xl border border-white/5 bg-[#0A1020]/60 px-3.5 py-2.5">
+                  <div className="mt-4 space-y-2 pt-3 border-t border-contrast/5">
+                    <div className="flex items-center justify-between rounded-xl border border-contrast/5 bg-panel-deep/60 px-3.5 py-2.5">
                       <span className="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
                         <FaMapMarkedAlt className="text-xs text-cyan-400" />
                         Area
@@ -407,7 +407,7 @@ const SlotsPage = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between rounded-xl border border-white/5 bg-[#0A1020]/60 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between rounded-xl border border-contrast/5 bg-panel-deep/60 px-3.5 py-2.5">
                       <span className="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
                         {getVehicleIcon(slot.vehicleTypeAllowed)}
                         Vehicle type
@@ -554,7 +554,7 @@ const SlotsPage = () => {
               <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 Initial Status
               </span>
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-secondary/60 px-4 py-3 text-sm text-text-main">
+              <div className="flex items-center justify-between rounded-xl border border-contrast/10 bg-secondary/60 px-4 py-3 text-sm text-text-main">
                 <span className="text-slate-300">Available (Default)</span>
                 <Badge variant="success" size="sm" dot>
                   Available
@@ -592,7 +592,7 @@ const SlotsPage = () => {
               checked={form.isActive}
               onChange={(event) => setForm({ ...form, isActive: event.target.checked })}
               disabled={saving}
-              className="h-4 w-4 rounded border-white/20 bg-secondary text-cyan-accent focus:ring-cyan-400 focus:ring-offset-0 transition-all cursor-pointer"
+              className="h-4 w-4 rounded border-contrast/20 bg-secondary text-cyan-accent focus:ring-cyan-400 focus:ring-offset-0 transition-all cursor-pointer"
             />
             <span>Slot is active</span>
           </label>

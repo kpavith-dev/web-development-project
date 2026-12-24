@@ -68,7 +68,7 @@ const MainLayout = ({ children }) => {
           type="button"
           aria-label="Close menu"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-30 bg-[#04070E]/80 backdrop-blur-sm transition-opacity duration-300 lg:hidden cursor-default"
+          className="fixed inset-0 z-30 bg-canvas-deep/80 backdrop-blur-sm transition-opacity duration-300 lg:hidden cursor-default"
         />
       )}
 
@@ -103,17 +103,17 @@ const MainLayout = ({ children }) => {
         <main className="flex-1 min-w-0">{children}</main>
 
         {/* Premium SaaS System Footer */}
-        <footer className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-4 pb-2 text-xs text-slate-500 sm:flex-row">
+        <footer className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-contrast/[0.06] pt-4 pb-2 text-xs text-text-muted sm:flex-row">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
             <span className="font-medium text-slate-400">Smart Campus Parking System</span>
             <span>•</span>
-            <span className="text-slate-500">v0.1.0-phase1</span>
+            <span>v0.1.0-phase1</span>
           </div>
-          <div className="flex items-center gap-3 text-slate-500">
+          <div className="flex items-center gap-3">
             <span>Secure Cloud Enclave</span>
             <span>•</span>
-            <span className="text-cyan-400/80">3D SaaS Architecture</span>
+            <span className="text-cyan-400">3D SaaS Architecture</span>
           </div>
         </footer>
       </div>

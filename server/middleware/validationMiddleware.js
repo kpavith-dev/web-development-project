@@ -42,6 +42,13 @@ export const validateLogin = [
     .notEmpty().withMessage('Password is required'),
 ];
 
+// Normalised exactly like registration so the lookup matches the stored address.
+export const validateResendVerification = [
+  body('email')
+    .isEmail().withMessage('Invalid email address')
+    .normalizeEmail(),
+];
+
 export const validateResetPassword = [
   body('token')
     .notEmpty().withMessage('Reset token is required'),

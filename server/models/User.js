@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema({
   profilePicture: { type: String },
   isActive: { type: Boolean, default: true },
   isVerified: { type: Boolean, default: false },
+  // Email verification: SHA-256 of the emailed token, its expiry, and when it was last sent.
+  emailVerificationToken: { type: String, select: false, index: { sparse: true } },
+  emailVerificationExpires: { type: Date, select: false },
+  emailVerificationSentAt: { type: Date, select: false },
   resetPasswordToken: { type: String, select: false },
   resetPasswordExpires: { type: Date, select: false },
   // Incremented to revoke every JWT issued to this user (password reset, "sign out everywhere").
@@ -30,6 +34,9 @@ const userSchema = new mongoose.Schema({
       delete value.tokenVersion;
       delete value.failedLoginAttempts;
       delete value.lockUntil;
+      delete value.emailVerificationToken;
+      delete value.emailVerificationExpires;
+      delete value.emailVerificationSentAt;
       return value;
     }
   }

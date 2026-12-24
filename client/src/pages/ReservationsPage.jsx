@@ -172,13 +172,13 @@ const ReservationsPage = () => {
           <div className="flex items-center gap-4">
             {/* 3D Glowing Calendar Emblem */}
             <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/80 backdrop-blur-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-panel-deep/80 backdrop-blur-sm">
                 <FaCalendarPlus className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
               </div>
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main">
                   Reservations
                 </h1>
                 <span className="hidden sm:inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" />
@@ -208,7 +208,7 @@ const ReservationsPage = () => {
       {/* ── Reservation Booking Form ── */}
       {showForm && (
         <Card3D elevation="md" as="section" aria-labelledby="reservation-form-heading">
-          <div className="flex items-center gap-3 border-b border-white/5 pb-4 mb-5">
+          <div className="flex items-center gap-3 border-b border-contrast/5 pb-4 mb-5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 shadow-[0_0_12px_-2px_rgba(34,211,238,0.25)]">
               {editingReservation ? <FaEdit className="text-base" /> : <FaCalendarPlus className="text-base" />}
             </div>
@@ -280,7 +280,7 @@ const ReservationsPage = () => {
                     <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                       Available slot<span className="ml-1 text-cyan-accent">*</span>
                     </span>
-                    <div className="flex h-[48px] items-center justify-center rounded-xl border border-white/10 bg-secondary/90 text-sm text-text-secondary shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)]">
+                    <div className="flex h-[48px] items-center justify-center rounded-xl border border-contrast/10 bg-secondary/90 text-sm text-text-secondary shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)]">
                       <div className="flex items-center gap-2">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
                         <span>Checking...</span>
@@ -337,7 +337,7 @@ const ReservationsPage = () => {
 
       {/* ── My Reservations ── */}
       <Card3D elevation="md" as="section" aria-labelledby="reservations-list-heading">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-4 mb-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-contrast/5 pb-4 mb-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-500/30 bg-primary-950/40 text-primary-300 shadow-[0_0_12px_-2px_rgba(59,130,246,0.25)]">
               <FaCalendarAlt className="text-base" />
@@ -368,7 +368,7 @@ const ReservationsPage = () => {
             {reservations.map((reservation) => (
               <article
                 key={reservation._id}
-                className="group relative overflow-hidden rounded-xl border border-white/10 bg-secondary/70 p-5 shadow-3d-sm transition-all duration-200 hover:border-cyan-500/30 hover:bg-card-hover/40 hover:shadow-3d"
+                className="group relative overflow-hidden rounded-xl border border-contrast/10 bg-secondary/70 p-5 shadow-3d-sm transition-all duration-200 hover:border-cyan-500/30 hover:bg-card-hover/40 hover:shadow-3d"
               >
                 {/* Top bevel highlight */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
@@ -379,7 +379,7 @@ const ReservationsPage = () => {
                     <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                       Reservation
                     </p>
-                    <p className="mt-0.5 text-base font-bold tracking-tight text-white">
+                    <p className="mt-0.5 text-base font-bold tracking-tight text-text-main">
                       {reservation.reservationId}
                     </p>
                   </div>
@@ -395,7 +395,7 @@ const ReservationsPage = () => {
 
                 {/* Reservation Details Grid */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                  <div className="flex items-center justify-between rounded-xl border border-contrast/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
                     <span className="flex items-center gap-2 text-text-secondary">
                       <FaMapMarkedAlt className="h-3 w-3 text-cyan-400/80" />
                       Slot
@@ -405,7 +405,7 @@ const ReservationsPage = () => {
                       {reservation.slot?.slotNumber || 'Pending allocation'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                  <div className="flex items-center justify-between rounded-xl border border-contrast/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
                     <span className="flex items-center gap-2 text-text-secondary">
                       <FaCalendarAlt className="h-3 w-3 text-cyan-400/80" />
                       Date
@@ -414,7 +414,7 @@ const ReservationsPage = () => {
                       {campusDateKey(reservation.bookingDate)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                  <div className="flex items-center justify-between rounded-xl border border-contrast/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
                     <span className="flex items-center gap-2 text-text-secondary">
                       <FaCar className="h-3 w-3 text-cyan-400/80" />
                       Vehicle
@@ -423,7 +423,7 @@ const ReservationsPage = () => {
                       {reservation.vehicle?.vehicleNumber || 'No vehicle'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
+                  <div className="flex items-center justify-between rounded-xl border border-contrast/5 bg-canvas-subtle/50 px-3.5 py-2.5 text-sm">
                     <span className="flex items-center gap-2 text-text-secondary">
                       <FaClock className="h-3 w-3 text-cyan-400/80" />
                       Time
@@ -444,14 +444,14 @@ const ReservationsPage = () => {
                     <img
                       src={reservation.qrCode}
                       alt="Reservation QR"
-                      className="h-24 w-24 rounded-lg border border-white/15 bg-white p-1 shadow-sm"
+                      className="h-24 w-24 rounded-lg border border-contrast/15 bg-white p-1 shadow-sm"
                     />
                   </div>
                 )}
 
                 {/* Action Buttons */}
                 {['pending', 'confirmed'].includes(reservation.status) && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-contrast/5 pt-3">
                     <Button
                       variant="secondary"
                       size="sm"
@@ -474,7 +474,7 @@ const ReservationsPage = () => {
 
                 {/* Feedback Button or Submitted Indicator */}
                 {reservation.status === 'checked-out' && (
-                  <div className="mt-4 border-t border-white/5 pt-3">
+                  <div className="mt-4 border-t border-contrast/5 pt-3">
                     {feedbacks.some(
                       (item) =>
                         item.reservation === reservation._id ||
@@ -499,8 +499,8 @@ const ReservationsPage = () => {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-canvas-subtle/40 px-6 py-10 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/5 bg-secondary/80 text-text-muted shadow-inner-depth">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-contrast/10 bg-canvas-subtle/40 px-6 py-10 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-contrast/5 bg-secondary/80 text-text-muted shadow-inner-depth">
               <FaCalendarAlt className="text-xl text-text-muted" />
             </div>
             <p className="text-sm font-medium text-text-secondary">
@@ -586,7 +586,7 @@ const ReservationsPage = () => {
               value={feedback.comment}
               onChange={(event) => setFeedback({ ...feedback, comment: event.target.value })}
               placeholder="Share details about your parking experience..."
-              className="w-full rounded-xl border border-white/10 bg-secondary/90 px-4 py-3 text-sm text-text-main placeholder-text-muted/60 shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] outline-none transition duration-200 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)] min-h-28 resize-y"
+              className="w-full rounded-xl border border-contrast/10 bg-secondary/90 px-4 py-3 text-sm text-text-main placeholder-text-muted/60 shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] outline-none transition duration-200 hover:border-contrast/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)] min-h-28 resize-y"
             />
           </div>
         </form>

@@ -39,11 +39,14 @@ runtime('API integration and security boundaries', () => {
   });
   afterAll(async () => { await mongoose.disconnect(); });
 
-  test('registers, rejects duplicate/invalid registration, and logs in', async () => {
+  test('registers, rejects duplicate/invalid registration, and logs in once verified', async () => {
     const registration = { name: 'New User', email: 'new@test.local', password: 'Password1', role: 'student' };
     expect((await request(app).post('/api/auth/register').send(registration)).status).toBe(201);
     expect((await request(app).post('/api/auth/register').send(registration)).status).toBe(409);
     expect((await request(app).post('/api/auth/register').send({ email: 'bad', password: 'x' })).status).toBe(400);
+    // The emailed-link flow itself is covered in emailVerification.test.js.
+    expect((await request(app).post('/api/auth/login').send({ email: registration.email, password: registration.password })).status).toBe(403);
+    await User.updateOne({ email: registration.email }, { $set: { isVerified: true } });
     expect((await request(app).post('/api/auth/login').send({ email: registration.email, password: registration.password })).status).toBe(200);
     expect((await request(app).post('/api/auth/login').send({ email: registration.email, password: 'WrongPassword1' })).status).toBe(401);
   });

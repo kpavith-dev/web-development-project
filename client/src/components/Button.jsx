@@ -42,13 +42,13 @@ const Button = React.forwardRef(
       primary:
         'bg-gradient-primary text-white shadow-3d-sm hover:shadow-glow-cyan-sm hover:brightness-110 active:shadow-inner-depth border border-cyan-300/30',
       secondary:
-        'bg-gradient-to-b from-card to-secondary text-text-main border border-white/10 shadow-3d-sm hover:border-cyan-400/40 hover:bg-card-hover active:shadow-inner-depth',
+        'bg-gradient-to-b from-card to-secondary text-text-main border border-contrast/10 shadow-3d-sm hover:border-cyan-400/40 hover:bg-card-hover active:shadow-inner-depth',
       cyan:
         'bg-cyan-accent text-canvas font-bold shadow-3d-sm hover:bg-cyan-300 hover:shadow-glow-cyan active:shadow-inner-depth border border-cyan-200/50',
       outline:
         'bg-transparent text-cyan-400 border border-cyan-500/40 shadow-sm hover:bg-cyan-500/10 hover:border-cyan-400 active:bg-cyan-500/20',
       ghost:
-        'bg-transparent text-text-secondary border border-transparent hover:bg-white/5 hover:text-text-main active:bg-white/10 shadow-none',
+        'bg-transparent text-text-secondary border border-transparent hover:bg-contrast/5 hover:text-text-main active:bg-contrast/10 shadow-none',
       danger:
         'bg-gradient-danger text-white shadow-3d-sm hover:brightness-110 hover:shadow-[0_0_20px_-3px_rgba(239,68,68,0.4)] active:shadow-inner-depth border border-red-400/30',
     }[variant] || 'bg-gradient-primary text-white border border-cyan-300/30';
@@ -60,7 +60,7 @@ const Button = React.forwardRef(
         disabled={isDisabled}
         aria-busy={loading}
         onClick={onClick}
-        className={`relative inline-flex items-center justify-center font-medium transition-all duration-200 ease-bounce-soft select-none overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1A] ${
+        className={`relative inline-flex items-center justify-center font-medium transition-all duration-200 ease-bounce-soft select-none overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
           fullWidth ? 'w-full' : ''
         } ${sizeStyles} ${variantStyles} ${
           isDisabled

@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import MainLayout from './layouts/MainLayout';
 import LoginPage from './pages/LoginPage';
 import { useAuth } from './context/AuthContext';
+import { useTheme } from './context/ThemeContext';
 
 // Pages are code-split so each role only downloads the screens it opens.
 // LoginPage stays in the main bundle because it is the first screen most visitors see.
@@ -21,15 +22,17 @@ const UsersPage = lazy(() => import('./pages/UsersPage'));
 const VehiclesPage = lazy(() => import('./pages/VehiclesPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 
 const PageFallback = () => (
-  <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">
+  <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm text-text-secondary">
     Loading…
   </div>
 );
 
 const App = () => {
   const { user } = useAuth();
+  const { theme } = useTheme();
   const protectedPage = (page, roles) => (user && (!roles || roles.includes(user.role)) ? <MainLayout>{page}</MainLayout> : <Navigate to={user ? '/dashboard' : '/login'} replace />);
 
   return (
@@ -40,6 +43,8 @@ const App = () => {
         <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
         <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" replace /> : <ForgotPasswordPage />} />
         <Route path="/reset-password" element={user ? <Navigate to="/dashboard" replace /> : <ResetPasswordPage />} />
+        {/* Not redirected when signed in: the link may belong to a different account. */}
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={protectedPage(<DashboardPage />)} />
         <Route path="/reservations" element={protectedPage(<ReservationsPage />)} />
@@ -53,7 +58,7 @@ const App = () => {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
-      <ToastContainer position="top-right" theme="dark" />
+      <ToastContainer position="top-right" theme={theme} />
     </>
   );
 };
