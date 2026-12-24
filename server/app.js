@@ -9,6 +9,7 @@ import { apiLimiter } from './middleware/rateLimitMiddleware.js';
 import { requestLogger, logger } from './utils/logger.js';
 import { corsOrigin } from './utils/cors.js';
 import { securityHeaders } from './utils/securityHeaders.js';
+import { createApiDocsRouter, isApiDocsEnabled } from './docs/apiDocs.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
@@ -45,11 +46,18 @@ const healthCheck = (_req, res) => res.json({
   database: mongoose.connection.readyState === 1 ? 'connected' : 'unavailable'
 });
 
-const apiIndex = (_req, res) => res.json({ success: true, message: 'Smart Campus Parking API is running.', health: '/api/health' });
+const apiIndex = (_req, res) => res.json({
+  success: true,
+  message: 'Smart Campus Parking API is running.',
+  health: '/api/health',
+  ...(isApiDocsEnabled() ? { docs: '/api/docs' } : {})
+});
 
 const requireDatabase = (_req, res, next) => (mongoose.connection.readyState === 1
   ? next()
   : res.status(503).json({ success: false, message: 'Database is temporarily unavailable. Check the MongoDB connection and Atlas network access.' }));
+
+const apiNotFound = (req, res) => res.status(404).json({ success: false, message: `No API route for ${req.method} ${req.originalUrl}` });
 
 const serveClientApp = (app) => {
   app.use(express.static(clientDist));
@@ -88,9 +96,13 @@ export const createApp = () => {
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
   app.get('/api/health', healthCheck);
   app.get('/api', apiIndex);
+  // Mounted before the database check and rate limiter so the docs load without MongoDB.
+  if (isApiDocsEnabled()) app.use('/api/docs', createApiDocsRouter());
   app.use('/api', requireDatabase);
   app.use('/api/', apiLimiter);
   for (const [mountPath, router] of apiRoutes) app.use(mountPath, router);
+  // Unknown API paths get JSON, never the SPA's index.html.
+  app.use('/api', apiNotFound);
   if (process.env.NODE_ENV === 'production' && fs.existsSync(clientDist)) serveClientApp(app);
   app.use(errorHandler);
   return app;

@@ -56,6 +56,8 @@ services:
       LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
       CSP_CONNECT_SRC: ${CSP_CONNECT_SRC:-}
       CSP_IMG_SRC: ${CSP_IMG_SRC:-}
+      # Swagger UI at /api/docs is off in production unless explicitly enabled.
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
       TZ: Asia/Colombo
     ports:
       - "5000:5000"

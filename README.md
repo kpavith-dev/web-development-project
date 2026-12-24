@@ -70,6 +70,14 @@ For local offline development and testing only (never in production):
   1. Register a primary user through the web registration interface (`/register`).
   2. Provision or elevate roles (e.g. security officer, administrator, lecturer) strictly via the administrative dashboard (`/admin/users`) with strong, unique passwords.
 
+## API documentation
+
+Interactive API docs (Swagger UI) are served at **`/api/docs`**, e.g. `http://localhost:5000/api/docs` or, through the Vite proxy, `http://localhost:5173/api/docs`. The raw OpenAPI 3 spec is at `/api/docs/openapi.json`.
+
+- Click **Authorize** and paste the `token` from `POST /auth/login` to try protected endpoints.
+- The docs are enabled by default except when `NODE_ENV=production`. Set `API_DOCS_ENABLED=true` to force them on (e.g. on staging) or `false` to turn them off.
+- The spec lives in [server/docs/openapi.js](server/docs/openapi.js). `server/test/apiDocs.test.js` fails if a route is added without documenting it, or if the spec stops being valid OpenAPI.
+
 ## Roles
 
 - **Student, Lecturer, Staff:** profile, vehicles, reservations, QR pass
@@ -105,6 +113,7 @@ To maintain facility security and prevent parking squatting, check-in is strictl
 | `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` | No | Per-account lockout after repeated failed sign-ins (defaults `5` attempts, `15` minutes). Resetting the password unlocks the account. |
 | `CSP_CONNECT_SRC`, `CSP_IMG_SRC` | No | Extra Content-Security-Policy origins, only needed when the API/Socket.IO or uploaded images live on another origin |
 | `SEED_PASSWORD`, `ALLOW_REMOTE_SEED` | No | Demo seed password and remote-database override (see Setup) |
+| `API_DOCS_ENABLED` | No | `true`/`false` to force Swagger UI at `/api/docs` on or off; by default it is on unless `NODE_ENV=production` |
 | `CLIENT_URL` | No | Allowed frontend origin; defaults to `http://localhost:5173` |
 | `NODE_ENV` | No | Runtime environment (`development`, `production`, `test`) |
 | `TRUST_PROXY` | No | Set to `1`, `loopback`, or trusted proxy IP/subnet when deployed behind a reverse proxy (e.g. Nginx, Docker). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |

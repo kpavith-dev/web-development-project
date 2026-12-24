@@ -1,5 +1,7 @@
 # API Documentation
 
+Interactive, always-up-to-date docs are served by the API at `/api/docs` (Swagger UI) with the raw OpenAPI spec at `/api/docs/openapi.json`; see the README's "API documentation" section. The list below is a quick overview.
+
 ## Authentication
 - POST /api/auth/register
 - POST /api/auth/login
