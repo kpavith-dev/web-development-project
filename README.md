@@ -89,6 +89,34 @@ New accounts must confirm their email address before they can sign in.
 
   It only changes unverified accounts that have no pending verification link, so it is safe to re-run.
 
+## File storage
+
+Vehicle photos go through a small storage interface ([server/services/storage](server/services/storage/index.js)) with two drivers, chosen by `STORAGE_DRIVER`:
+
+| Driver | Use it for | Where files go | URL saved on the vehicle |
+| --- | --- | --- | --- |
+| `local` (default) | Development and single-server deployments | `server/uploads/vehicles/` (the `app_uploads` volume in Docker Compose) | `/uploads/vehicles/<name>` |
+| `s3` | Several app instances, short-lived containers, a CDN, or a frontend hosted on a different origin from the API (photo URLs are absolute) | Any S3-compatible bucket: AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, Backblaze B2 | `<S3_PUBLIC_URL>/<S3_KEY_PREFIX>vehicles/<name>` |
+
+Both drivers get the same checks first: the declared type must be JPEG, PNG, or WebP, the file must be 5 MB or smaller, and its actual bytes must match the declared type. Files get a random server-chosen name, and nothing is stored if the rest of the request is invalid. Replacing a photo deletes the old one, and deleting a vehicle deletes its photo. If the storage backend is unavailable, the API answers `503` and no vehicle is saved.
+
+Settings for `STORAGE_DRIVER=s3`:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `S3_BUCKET` | Yes | Bucket name |
+| `S3_REGION` | No | Bucket region; defaults to `us-east-1` (Cloudflare R2 uses `auto`) |
+| `S3_ENDPOINT` | For non-AWS providers | Endpoint URL, e.g. `https://<account-id>.r2.cloudflarestorage.com` or `http://minio:9000` |
+| `S3_FORCE_PATH_STYLE` | No | `true` for MinIO and other providers that need `<endpoint>/<bucket>/<key>` URLs |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | No | Static credentials. Leave both empty to use the AWS default credential chain (IAM role, `AWS_*` variables, and so on) |
+| `S3_PUBLIC_URL` | No | Base URL browsers load photos from (a CDN or the public bucket URL). Defaults to the bucket URL derived from the settings above |
+| `S3_KEY_PREFIX` | No | Folder inside the bucket, e.g. `parking/` |
+
+- Photos must be publicly readable at `S3_PUBLIC_URL` (bucket policy or CDN), just as local uploads are public at `/uploads`. Names are long and random, and objects are uploaded with `Cache-Control: public, max-age=31536000, immutable`.
+- The server checks these settings at startup and refuses to start if they are incomplete. The `S3_PUBLIC_URL` origin is added to the CSP `img-src` automatically.
+- Moving an existing deployment to S3: photos already on disk keep their `/uploads/...` URLs and are still served from there. Keep the volume until those photos are replaced, or copy them into the bucket and update the stored URLs.
+- Tests always use the local driver. The S3 driver is tested with the real AWS SDK against a local fake endpoint, so no cloud credentials are needed.
+
 ## API documentation
 
 Interactive API docs (Swagger UI) are served at **`/api/docs`**, e.g. `http://localhost:5000/api/docs` or, through the Vite proxy, `http://localhost:5173/api/docs`. The raw OpenAPI 3 spec is at `/api/docs/openapi.json`.
@@ -138,6 +166,7 @@ To maintain facility security and prevent parking squatting, check-in is strictl
 | `TRUST_PROXY` | No | Set to `1`, `loopback`, or trusted proxy IP/subnet when deployed behind a reverse proxy (e.g. Nginx, Docker). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |
 | `VITE_API_URL` | Frontend build | API URL. Use `/api` for the combined Docker deployment, or the public API URL for split hosting. |
 | `VITE_SOCKET_URL` | Frontend build | Socket.IO URL. Leave empty for same-origin Docker hosting, or set the public API origin for split hosting. |
+| `STORAGE_DRIVER`, `S3_*` | No | Where vehicle photos are stored: `local` (default) or `s3`. See [File storage](#file-storage). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Wherever users register | SMTP settings for email verification and password-reset emails. Without them new accounts cannot be verified (see [Email verification](#email-verification)). |
 
 ## Deployment

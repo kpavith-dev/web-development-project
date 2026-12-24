@@ -33,6 +33,7 @@ Copy `.env.example` to `.env`; do not commit it. Replace every placeholder.
 | `VITE_API_URL` | Compiled frontend API URL. Use `/api` for this combined deployment. Use the public API origin plus `/api` when frontend and API are split. |
 | `VITE_SOCKET_URL` | Compiled Socket.IO origin. Leave empty for same-origin Compose hosting; use the public API origin for split hosting. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Outgoing email for account verification and password resets. Required for sign-ups: new accounts cannot sign in until they open the emailed link. When upgrading an existing database, run `npm run migrate:verify-existing-users` once (see the README). |
+| `STORAGE_DRIVER`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_FORCE_PATH_STYLE`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`, `S3_KEY_PREFIX` | Vehicle photo storage. `local` (default) writes to the `app_uploads` volume; `s3` uses an S3-compatible bucket and is required when running more than one app container. See the README "File storage" section. |
 | `TRUST_PROXY` | Reverse proxy trust configuration (`1`, `loopback`, or proxy IP subnet). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |
 | `TZ` | Compose and the image use `Asia/Colombo` for container jobs and logs. |
 
@@ -58,7 +59,7 @@ The Vite proxy forwards `/api` to the local backend. Socket.IO defaults to `http
 3. Browse the configured public origin (or `http://localhost:5000` before adding a reverse proxy).
 4. Check `http://localhost:5000/api/health`.
 
-Compose waits for MongoDB's authenticated `mongosh` healthcheck (which also initialises the single-node replica set) before it starts the app. MongoDB runs as a replica set (`rs0`) so that multi-document transactions used by reservation and security operations succeed. The `app_uploads` named volume preserves existing `/uploads` files across app container replacement. MongoDB is intentionally not published to the host.
+Compose waits for MongoDB's authenticated `mongosh` healthcheck (which also initialises the single-node replica set) before it starts the app. MongoDB runs as a replica set (`rs0`) so that multi-document transactions used by reservation and security operations succeed. The `app_uploads` named volume preserves existing `/uploads` files across app container replacement (it is unused for new photos when `STORAGE_DRIVER=s3`). MongoDB is intentionally not published to the host.
 
 ## Production build and split hosting
 
@@ -86,7 +87,8 @@ In direct connections (including local development and standalone single-contain
 - Check startup logs with `docker compose logs -f app mongodb`.
 - If the app does not start, confirm the required `.env` values exist and MongoDB becomes healthy.
 - If API calls or sockets fail in a split deployment, verify the built `VITE_API_URL`/`VITE_SOCKET_URL` and backend `CLIENT_URL` match the actual HTTPS origins exactly.
-- If uploaded vehicle images do not load, verify requests use the API origin's `/uploads/...` path and that the `app_uploads` volume is present.
+- If uploaded vehicle images do not load with the local driver, verify requests use the API origin's `/uploads/...` path and that the `app_uploads` volume is present. With `STORAGE_DRIVER=s3`, check that the bucket (or CDN) allows public reads at `S3_PUBLIC_URL` and that the browser console shows no CSP `img-src` errors.
+- If the app exits at startup with `Invalid S3 storage configuration`, the message lists every missing or malformed `S3_*` setting.
 
 ## Production security basics
 

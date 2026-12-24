@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { apiLimiter, authLimiter, reservationLimiter, verificationEmailLimiter } from '../middleware/rateLimitMiddleware.js';
 import { resolveTrustProxy } from '../app.js';
-import { vehicleUploadDir } from '../routes/vehicleRoutes.js';
+import { LOCAL_UPLOAD_ROOT } from '../services/storage/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -147,9 +147,9 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
     expect(res.body.ip).toBe('203.0.113.195');
   });
 
-  it('uses a stable absolute vehicle upload path matching the Express static mount', () => {
-    expect(path.isAbsolute(vehicleUploadDir)).toBe(true);
-    const expectedPath = path.resolve(__dirname, '..', 'uploads', 'vehicles');
-    expect(path.normalize(vehicleUploadDir)).toBe(path.normalize(expectedPath));
+  it('uses a stable absolute local upload root, which app.js serves at /uploads', () => {
+    expect(path.isAbsolute(LOCAL_UPLOAD_ROOT)).toBe(true);
+    const expectedPath = path.resolve(__dirname, '..', 'uploads');
+    expect(path.normalize(LOCAL_UPLOAD_ROOT)).toBe(path.normalize(expectedPath));
   });
 });

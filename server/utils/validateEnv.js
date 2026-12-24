@@ -1,4 +1,5 @@
 import { logger } from './logger.js';
+import { createStorage } from '../services/storage/index.js';
 
 const requiredEnvVars = [
   'MONGO_URI',
@@ -32,6 +33,10 @@ export const validateEnvironment = () => {
   if (process.env.NODE_ENV === 'production' && !(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_FROM)) {
     logger.warn('SMTP is not configured (SMTP_HOST, SMTP_PORT, SMTP_FROM): verification and password-reset emails cannot be sent, so new accounts cannot be activated.');
   }
+
+  // Fail at startup, not on the first upload, if STORAGE_DRIVER or the S3_* settings are wrong.
+  const storage = createStorage();
+  logger.info(`File storage driver: ${storage.driver}`);
 
   // Validate NODE_ENV
   const validNodeEnvs = ['development', 'production', 'test'];

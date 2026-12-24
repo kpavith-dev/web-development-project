@@ -79,7 +79,7 @@ const vehicleFormFields = {
   color: { type: 'string', maxLength: 50 },
   registrationNumber: { type: 'string', maxLength: 50 },
   isPrimary: { type: 'boolean' },
-  image: { type: 'string', format: 'binary', description: 'Optional JPEG, PNG, or WebP photo, max 5 MB. The file content is checked, not just its declared type.' }
+  image: { type: 'string', format: 'binary', description: 'Optional JPEG, PNG, or WebP photo, max 5 MB. The file content is checked, not just its declared type. Stored through STORAGE_DRIVER (local disk or S3) only after the rest of the request is valid; a replaced photo is deleted.' }
 };
 
 export const openApiSpec = {
@@ -490,7 +490,7 @@ export const openApiSpec = {
       get: op({ tag: 'Vehicles', summary: 'List the current user\'s vehicles', responses: { 200: ok(arrayOf(ref('Vehicle'))) } }),
       post: op({ tag: 'Vehicles', summary: 'Register a vehicle (starts as pending verification)',
         body: { content: { 'multipart/form-data': { schema: { type: 'object', required: ['vehicleNumber', 'registrationNumber'], properties: vehicleFormFields } } } },
-        responses: { 201: ok(ref('Vehicle'), 'Registered'), 400: errorResponse('BadRequest'), 409: errorResponse('Conflict') } })
+        responses: { 201: ok(ref('Vehicle'), 'Registered'), 400: errorResponse('BadRequest'), 409: errorResponse('Conflict'), 503: { description: 'The photo could not be stored (storage backend unavailable)', content: json(ref('Error')) } } })
     },
     '/vehicles/admin': {
       get: op({ tag: 'Vehicles', summary: 'List all vehicles for review', roles: ['admin'],
@@ -500,8 +500,8 @@ export const openApiSpec = {
     '/vehicles/{id}': {
       put: op({ tag: 'Vehicles', summary: 'Update one of your vehicles (identity changes reset verification)', params: [idParam()],
         body: { content: { 'multipart/form-data': { schema: { type: 'object', properties: vehicleFormFields } } } },
-        responses: { 200: ok(ref('Vehicle'), 'Updated'), 400: errorResponse('BadRequest'), 404: errorResponse('NotFound'), 409: errorResponse('Conflict') } }),
-      delete: op({ tag: 'Vehicles', summary: 'Delete one of your vehicles', params: [idParam()],
+        responses: { 200: ok(ref('Vehicle'), 'Updated'), 400: errorResponse('BadRequest'), 404: errorResponse('NotFound'), 409: errorResponse('Conflict'), 503: { description: 'The photo could not be stored (storage backend unavailable)', content: json(ref('Error')) } } }),
+      delete: op({ tag: 'Vehicles', summary: 'Delete one of your vehicles (and its stored photo)', params: [idParam()],
         responses: { 200: ok(null, 'Deleted'), 400: errorResponse('BadRequest'), 404: errorResponse('NotFound') } })
     },
     '/vehicles/{id}/verify': {

@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import Vehicle from '../models/Vehicle.js';
 import Notification from '../models/Notification.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { imageExtension } from '../middleware/uploadMiddleware.js';
+import { saveFile, removeStoredFile, StorageUnavailableError } from '../services/storage/index.js';
 
 const normalizeVehicleNumber = (value) => value.trim().toUpperCase();
 const normalizeRegistrationNumber = (value) => value?.trim().toUpperCase();
@@ -13,6 +15,17 @@ const hasUnsupportedFields = (body) => Object.keys(body).some((field) => !vehicl
 const identityFields = ['vehicleNumber', 'vehicleType', 'vehicleBrand', 'model', 'color', 'registrationNumber'];
 const allowedVehicleTypes = Vehicle.schema.path('vehicleType').enumValues;
 const allowedVerificationStatuses = Vehicle.schema.path('verificationStatus').enumValues;
+
+// Stores an upload that createImageUpload already validated; returns the URL clients load.
+// Called only after the request is otherwise valid, so rejected requests leave no files behind.
+const storeVehicleImage = async (file) => {
+  const { url } = await saveFile({ folder: 'vehicles', extension: imageExtension(file.mimetype), body: file.buffer, contentType: file.mimetype });
+  return url;
+};
+
+const vehicleWriteError = (res, error) => (error instanceof StorageUnavailableError
+  ? sendError(res, error.message, error.status)
+  : sendError(res, error.message, 500));
 
 export const createVehicle = async (req, res) => {
   try {
@@ -30,21 +43,28 @@ export const createVehicle = async (req, res) => {
     if (duplicate) return sendError(res, 'This vehicle number or registration number is already registered to your account', 409);
     const hasVehicle = await Vehicle.exists({ user: req.user._id });
     const makePrimary = isPrimary === true || isPrimary === 'true' || !hasVehicle;
+    const imageUrl = req.file ? await storeVehicleImage(req.file) : undefined;
     if (makePrimary) await Vehicle.updateMany({ user: req.user._id }, { isPrimary: false });
-    const vehicle = await Vehicle.create({
-      vehicleNumber: normalizedVehicleNumber,
-      vehicleType,
-      vehicleBrand,
-      model,
-      color,
-      registrationNumber: normalizeRegistrationNumber(registrationNumber),
-      isPrimary: makePrimary,
-      imageUrl: req.file ? `/uploads/vehicles/${req.file.filename}` : undefined,
-      user: req.user._id
-    });
+    let vehicle;
+    try {
+      vehicle = await Vehicle.create({
+        vehicleNumber: normalizedVehicleNumber,
+        vehicleType,
+        vehicleBrand,
+        model,
+        color,
+        registrationNumber: normalizeRegistrationNumber(registrationNumber),
+        isPrimary: makePrimary,
+        imageUrl,
+        user: req.user._id
+      });
+    } catch (error) {
+      await removeStoredFile(imageUrl);
+      throw error;
+    }
     return sendSuccess(res, vehicle, 'Vehicle created', 201);
   } catch (error) {
-    return sendError(res, error.message, 500);
+    return vehicleWriteError(res, error);
   }
 };
 
@@ -84,14 +104,26 @@ export const updateVehicle = async (req, res) => {
     }
     const existing = await Vehicle.findOne({ _id: req.params.id, user: req.user._id });
     if (!existing) return sendError(res, 'Vehicle not found', 404);
+    if (req.file) update.imageUrl = await storeVehicleImage(req.file);
     if (update.isPrimary === true || update.isPrimary === 'true') await Vehicle.updateMany({ user: req.user._id, _id: { $ne: existing._id } }, { isPrimary: false });
-    if (req.file) update.imageUrl = `/uploads/vehicles/${req.file.filename}`;
     const identityChanged = Boolean(req.file) || identityFields.some((field) => update[field] !== undefined && String(update[field]) !== String(existing[field] || ''));
     if (identityChanged) Object.assign(update, { verificationStatus: 'pending', verifiedBy: undefined, verifiedAt: undefined, rejectionReason: undefined });
-    const vehicle = await Vehicle.findOneAndUpdate({ _id: existing._id, user: req.user._id }, update, { new: true, runValidators: true });
+    let vehicle;
+    try {
+      vehicle = await Vehicle.findOneAndUpdate({ _id: existing._id, user: req.user._id }, update, { new: true, runValidators: true });
+    } catch (error) {
+      await removeStoredFile(update.imageUrl);
+      throw error;
+    }
+    if (!vehicle) {
+      await removeStoredFile(update.imageUrl);
+      return sendError(res, 'Vehicle not found', 404);
+    }
+    // The new photo is saved; the one it replaced is no longer referenced.
+    if (req.file && existing.imageUrl && existing.imageUrl !== vehicle.imageUrl) await removeStoredFile(existing.imageUrl);
     return sendSuccess(res, vehicle, identityChanged ? 'Vehicle updated and returned for verification' : 'Vehicle updated');
   } catch (error) {
-    return sendError(res, error.message, 500);
+    return vehicleWriteError(res, error);
   }
 };
 
@@ -100,6 +132,7 @@ export const deleteVehicle = async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return sendError(res, 'Invalid vehicle ID', 400);
     const vehicle = await Vehicle.findOneAndDelete({ _id: req.params.id, user: req.user._id });
     if (!vehicle) return sendError(res, 'Vehicle not found', 404);
+    await removeStoredFile(vehicle.imageUrl);
     return sendSuccess(res, null, 'Vehicle deleted');
   } catch (error) {
     return sendError(res, error.message, 500);

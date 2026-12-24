@@ -83,6 +83,8 @@ test.describe.serial('Isolated Vehicle Approval and Reservation E2E Tests', () =
   // Strict tracking of created records for targeted cleanup
   const createdUserIds = [];
   const createdVehicleIds = [];
+  // Photos the local storage driver wrote under server/uploads during this run.
+  const createdUploadFiles = [];
   const createdReservationIds = [];
 
   let testStudentToken = '';
@@ -200,10 +202,11 @@ test.describe.serial('Isolated Vehicle Approval and Reservation E2E Tests', () =
           await Notification.deleteMany({ user: { $in: createdUserIds } });
         }
 
-        // 3. Delete created vehicles
+        // 3. Delete created vehicles and the photos stored for them
         if (createdVehicleIds.length > 0) {
           await Vehicle.deleteMany({ _id: { $in: createdVehicleIds } });
         }
+        for (const file of createdUploadFiles) fs.rmSync(file, { force: true });
 
         // 4. Delete created users
         if (createdUserIds.length > 0) {
@@ -305,6 +308,12 @@ test.describe.serial('Isolated Vehicle Approval and Reservation E2E Tests', () =
     await registrationNumberInput.fill(testRegNumber);
     await modelInput.fill('Corolla');
     await colorInput.fill('Silver');
+    // A real 1x1 PNG, so the server's content check and the browser preview both accept it.
+    await page.locator('#vehicle-image-input').setInputFiles({
+      name: 'my car.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+    });
 
     const [createVehicleResponse] = await Promise.all([
       page.waitForResponse((res) => res.url().includes('/api/vehicles') && res.request().method() === 'POST'),
@@ -320,6 +329,13 @@ test.describe.serial('Isolated Vehicle Approval and Reservation E2E Tests', () =
 
     testVehicleId = vehicleBody.data._id;
     createdVehicleIds.push(new mongoose.Types.ObjectId(testVehicleId));
+
+    // The photo went through the local storage driver under a server-chosen name and is served back.
+    expect(vehicleBody.data.imageUrl).toMatch(/^\/uploads\/vehicles\/\d+-[0-9a-f]{16}\.png$/);
+    createdUploadFiles.push(path.resolve(__dirname, '../../server', vehicleBody.data.imageUrl.slice(1)));
+    const photo = await page.request.get(vehicleBody.data.imageUrl);
+    expect(photo.status()).toBe(200);
+    expect(photo.headers()['content-type']).toBe('image/png');
 
     // Toast feedback appears in UI
     await expect(page.locator('.Toastify__toast', { hasText: 'Vehicle added for verification.' })).toBeVisible();

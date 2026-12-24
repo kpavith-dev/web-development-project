@@ -10,6 +10,7 @@ import { requestLogger, logger } from './utils/logger.js';
 import { corsOrigin } from './utils/cors.js';
 import { securityHeaders } from './utils/securityHeaders.js';
 import { createApiDocsRouter, isApiDocsEnabled } from './docs/apiDocs.js';
+import { LOCAL_UPLOAD_ROOT } from './services/storage/index.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
@@ -83,7 +84,8 @@ export const resolveTrustProxy = (value = process.env.TRUST_PROXY) => {
 };
 
 export const createApp = () => {
-  fs.mkdirSync(path.join(__dirname, 'uploads', 'vehicles'), { recursive: true });
+  // Local-driver uploads (and files stored before a switch to S3) stay reachable at /uploads.
+  fs.mkdirSync(LOCAL_UPLOAD_ROOT, { recursive: true });
   const app = express();
   // Reverse proxy IP handling: only trust proxy headers if TRUST_PROXY is explicitly configured.
   // When unset or false, direct client socket IP is used to prevent X-Forwarded-For spoofing.
@@ -93,7 +95,7 @@ export const createApp = () => {
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
   app.use(express.json());
   app.use(requestLogger);
-  app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+  app.use('/uploads', express.static(LOCAL_UPLOAD_ROOT));
   app.get('/api/health', healthCheck);
   app.get('/api', apiIndex);
   // Mounted before the database check and rate limiter so the docs load without MongoDB.

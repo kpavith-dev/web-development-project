@@ -1,16 +1,11 @@
 import express from 'express';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { createVehicle, getVehicles, updateVehicle, deleteVehicle, getAdminVehicles, verifyVehicle, rejectVehicle, setVehicleActiveState } from '../controllers/vehicleController.js';
 import { authenticate, authorizeRole } from '../middleware/authMiddleware.js';
 import { createImageUpload } from '../middleware/uploadMiddleware.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-export const vehicleUploadDir = path.resolve(__dirname, '..', 'uploads', 'vehicles');
-
-// Validates declared type, size, and the file's actual content (magic bytes).
-const uploadVehicleImage = createImageUpload({ destination: vehicleUploadDir, fieldName: 'image' });
+// Validates declared type, size, and the file's actual content (magic bytes); the controller
+// then stores it through the configured storage driver (services/storage).
+const uploadVehicleImage = createImageUpload({ fieldName: 'image' });
 
 const router = express.Router();
 
