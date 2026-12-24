@@ -147,13 +147,13 @@ const AreasPage = () => {
           <div className="flex items-center gap-4">
             {/* 3D Glowing Map / Zone Emblem */}
             <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/90 backdrop-blur-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-panel-deep/90 backdrop-blur-sm">
                 <FaMapMarkedAlt className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
               </div>
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main">
                   Parking areas
                 </h1>
                 <span className="hidden sm:inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" />
@@ -258,7 +258,7 @@ const AreasPage = () => {
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold tracking-tight text-white">{area.name}</h2>
+                        <h2 className="text-lg font-bold tracking-tight text-text-main">{area.name}</h2>
                         {area.isActive !== false ? (
                           <Badge variant="success" dot size="sm">Active</Badge>
                         ) : (
@@ -305,7 +305,7 @@ const AreasPage = () => {
                         <span className="font-bold text-cyan-300">{committedPct}%</span> committed
                       </span>
                     </div>
-                    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-950/80 p-0.5 border border-white/5 shadow-inner">
+                    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-950/80 p-0.5 border border-contrast/5 shadow-inner">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-primary-500 to-primary-600 transition-all duration-300 shadow-glow-cyan-sm"
                         style={{ width: `${committedPct}%` }}
@@ -320,9 +320,9 @@ const AreasPage = () => {
 
                   {/* 2x2 Metric Tiles */}
                   <div className="grid grid-cols-2 gap-3 pt-2">
-                    <div className="rounded-xl border border-white/5 bg-secondary/50 p-3 shadow-inner-depth">
+                    <div className="rounded-xl border border-contrast/5 bg-secondary/50 p-3 shadow-inner-depth">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total slots</p>
-                      <p className="mt-1 text-xl font-bold tracking-tight text-white">{area.totalSlots ?? 0}</p>
+                      <p className="mt-1 text-xl font-bold tracking-tight text-text-main">{area.totalSlots ?? 0}</p>
                     </div>
                     <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/20 p-3 shadow-inner-depth">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Available</p>
@@ -404,7 +404,7 @@ const AreasPage = () => {
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
               placeholder="Zone location details, capacity notes, or surface type..."
-              className="w-full rounded-xl border border-white/10 bg-secondary/90 px-4 py-3 text-sm text-text-main placeholder-text-muted/60 transition-all duration-200 outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)] min-h-[90px]"
+              className="w-full rounded-xl border border-contrast/10 bg-secondary/90 px-4 py-3 text-sm text-text-main placeholder-text-muted/60 transition-all duration-200 outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.45)] hover:border-contrast/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)] min-h-[90px]"
             />
           </div>
 
@@ -451,7 +451,7 @@ const AreasPage = () => {
               type="checkbox"
               checked={form.isActive}
               onChange={(event) => setForm({ ...form, isActive: event.target.checked })}
-              className="h-4 w-4 rounded border-white/20 bg-secondary text-cyan-accent focus:ring-cyan-400 focus:ring-offset-0 transition-all cursor-pointer"
+              className="h-4 w-4 rounded border-contrast/20 bg-secondary text-cyan-accent focus:ring-cyan-400 focus:ring-offset-0 transition-all cursor-pointer"
             />
             <span>Area is active</span>
           </label>

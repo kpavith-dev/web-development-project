@@ -66,7 +66,7 @@ const Modal = ({
     none: '',
     cyan: 'shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),0_0_30px_-5px_rgba(34,211,238,0.2)] border-cyan-500/30',
     blue: 'shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),0_0_30px_-5px_rgba(59,130,246,0.2)] border-blue-500/30',
-  }[glow] || 'shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] border-white/10';
+  }[glow] || 'shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] border-contrast/10';
 
   return (
     <div
@@ -81,14 +81,14 @@ const Modal = ({
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descId : undefined}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full overflow-hidden rounded-2xl border bg-gradient-to-b from-[#142238] to-[#101A2E] text-text-main shadow-2xl backdrop-blur-xl ${sizeStyles} ${glowStyles} ${className}`}
+        className={`relative w-full overflow-hidden rounded-2xl border bg-gradient-to-b from-card to-secondary text-text-main shadow-2xl backdrop-blur-xl ${sizeStyles} ${glowStyles} ${className}`}
       >
         {/* Top Accent Bevel Line */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80" />
 
         {/* Modal Header */}
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between border-b border-white/5 px-6 py-5">
+          <div className="flex items-start justify-between border-b border-contrast/5 px-6 py-5">
             <div className="space-y-1 pr-6">
               {title && (
                 <h3
@@ -111,7 +111,7 @@ const Modal = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-secondary/80 text-text-secondary transition-all hover:bg-card hover:text-white hover:border-cyan-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-contrast/10 bg-secondary/80 text-text-secondary transition-all hover:bg-card hover:text-text-main hover:border-cyan-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 <svg
                   className="h-4 w-4"
@@ -140,7 +140,7 @@ const Modal = ({
 
         {/* Modal Footer */}
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/5 bg-secondary/50 px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-contrast/5 bg-secondary/50 px-6 py-4">
             {footer}
           </div>
         )}

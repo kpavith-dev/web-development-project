@@ -82,7 +82,7 @@ const Input = React.forwardRef(
             } py-3 ${
               error
                 ? 'border-rose-500/60 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/25 focus:shadow-[0_0_15px_-3px_rgba(244,63,94,0.3)]'
-                : 'border-white/10 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)]'
+                : 'border-contrast/10 hover:border-contrast/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:shadow-[0_0_15px_-3px_rgba(34,211,238,0.25)]'
             } ${
               disabled
                 ? 'opacity-50 cursor-not-allowed bg-canvas'

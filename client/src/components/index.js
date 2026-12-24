@@ -7,6 +7,7 @@ export { default as Select } from './Select';
 export { default as Modal } from './Modal';
 export { default as AuthShell } from './AuthShell';
 export { default as ResendVerificationButton } from './ResendVerificationButton';
+export { default as ThemeToggle } from './ThemeToggle';
 export { default as Sidebar } from './layout/Sidebar';
 export { default as Navbar } from './layout/Navbar';
 export { default as NotificationDropdown } from './layout/NotificationDropdown';

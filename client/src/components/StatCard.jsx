@@ -23,7 +23,7 @@ const StatCard = ({
 }) => {
   // Glow accents for icon badge
   const iconGlowStyles = {
-    none: 'bg-card text-text-secondary border-white/10',
+    none: 'bg-card text-text-secondary border-contrast/10',
     cyan: 'bg-cyan-950/50 text-cyan-accent border-cyan-500/40 shadow-[0_0_15px_-2px_rgba(34,211,238,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]',
     blue: 'bg-primary-950/50 text-primary-400 border-primary-500/40 shadow-[0_0_15px_-2px_rgba(59,130,246,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]',
   }[glow] || 'bg-cyan-950/50 text-cyan-accent border-cyan-500/40';
@@ -72,7 +72,7 @@ const StatCard = ({
 
       {/* Footer / Trend Indicator / Subtitle */}
       {(change !== undefined || subtitle || loading) && (
-        <div className="mt-4 flex items-center gap-2 pt-3 border-t border-white/5 text-xs text-text-secondary">
+        <div className="mt-4 flex items-center gap-2 pt-3 border-t border-contrast/5 text-xs text-text-secondary">
           {loading ? (
             <div className="h-4 w-36 animate-pulse rounded bg-slate-800/60" />
           ) : (

@@ -23,6 +23,7 @@ cp server/.env.example server/.env          # then set MONGO_URI and JWT_SECRET
 - Security check-in/check-out using a reservation reference or signed QR pass, with security logs
 - Parking area and slot administration, maintenance states, deletion safeguards, notifications, Socket.IO updates, and live reports
 - Admin user management with search, filters, pagination, role changes, activation controls, and user detail history
+- Light and dark themes that follow the system setting until the user picks one, checked for WCAG AA text contrast
 
 ## Prerequisites
 
@@ -116,6 +117,15 @@ Settings for `STORAGE_DRIVER=s3`:
 - The server checks these settings at startup and refuses to start if they are incomplete. The `S3_PUBLIC_URL` origin is added to the CSP `img-src` automatically.
 - Moving an existing deployment to S3: photos already on disk keep their `/uploads/...` URLs and are still served from there. Keep the volume until those photos are replaced, or copy them into the bucket and update the stored URLs.
 - Tests always use the local driver. The S3 driver is tested with the real AWS SDK against a local fake endpoint, so no cloud credentials are needed.
+
+## Light and dark theme
+
+The app has a light and a dark theme. Until the user chooses one, it follows the operating system setting and switches live when that changes. The sun/moon button in the top bar (and in the corner of the sign-in pages) switches theme, and the choice is saved in `localStorage` under `parking_theme`. Clearing that key goes back to following the system.
+
+- [client/public/theme-init.js](client/public/theme-init.js) sets the theme before the first paint, so pages never flash the wrong colours. It is a file rather than an inline script because the production CSP only allows same-origin scripts. [ThemeContext](client/src/context/ThemeContext.jsx) keeps it in sync afterwards and also updates other open tabs.
+- Tailwind uses `darkMode: 'class'` and colours are CSS variables, so most classes work in both themes without `dark:` variants. Design tokens (`canvas`, `card`, `panel`, `secondary`, `text-main`, `text-secondary`, `text-muted`, `contrast`) have light and dark values in [client/src/index.css](client/src/index.css). The colour palettes were designed for the dark theme and are remapped in light mode, so `text-emerald-300` renders as emerald-800 and `border-slate-800` as slate-200. See the comment at the top of [client/tailwind.config.js](client/tailwind.config.js).
+- When adding UI, use `contrast` instead of `white` for borders and overlays on surfaces (`border-contrast/10`, `hover:bg-contrast/5`). Keep `text-white` for text on coloured fills, and put it on a brand gradient or a `bg-solid-*` colour, which do not change between themes.
+- [client/e2e/theme.spec.js](client/e2e/theme.spec.js) runs axe's `color-contrast` check (WCAG AA) on the public, student, and admin pages in both themes, and checks the system default, the toggle, and that the choice survives a reload.
 
 ## API documentation
 

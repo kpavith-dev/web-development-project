@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart Campus Parking</title>
     <meta name="description" content="Reserve campus parking, check live slot availability, and manage QR check-in/check-out for students, staff, security, and administrators." />
-    <meta name="theme-color" content="#080D1A" />
+    <meta name="theme-color" content="#F1F5F9" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Sets the light/dark class before first paint (a file, so the CSP allows it). -->
+    <script src="/theme-init.js"></script>
 
     <!-- Open Graph (link previews) -->
     <meta property="og:type" content="website" />
@@ -14,7 +17,7 @@
     <meta property="og:title" content="Smart Campus Parking" />
     <meta property="og:description" content="Reserve campus parking, check live slot availability, and manage QR check-in/check-out." />
   </head>
-  <body class="bg-slate-950">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

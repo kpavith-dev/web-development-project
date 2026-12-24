@@ -31,7 +31,7 @@ const Sidebar = ({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-white/[0.08] bg-[#0A1020]/95 p-4 sm:p-5 backdrop-blur-2xl shadow-[4px_0_24px_rgba(0,0,0,0.6)] transition-all duration-300 ease-3d lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-contrast/[0.08] bg-panel-deep/95 p-4 sm:p-5 backdrop-blur-2xl shadow-[4px_0_24px_rgba(0,0,0,0.6)] transition-all duration-300 ease-3d lg:translate-x-0 ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       } ${isCollapsed ? 'w-20' : 'w-72'}`}
     >
@@ -43,14 +43,14 @@ const Sidebar = ({
         <div className="flex items-center gap-3 min-w-0">
           {/* 3D Glowing Brand Emblem */}
           <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#0A1020]/80 backdrop-blur-sm">
+            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-panel-deep/80 backdrop-blur-sm">
               <FaParking className="h-5 w-5 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
             </div>
           </div>
 
           {!isCollapsed && (
             <div className="min-w-0">
-              <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-1.5 truncate">
+              <h1 className="text-xl font-bold tracking-tight text-text-main flex items-center gap-1.5 truncate">
                 <span>Smart Campus</span>
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_6px_#22D3EE]" />
               </h1>
@@ -66,7 +66,7 @@ const Sidebar = ({
           type="button"
           aria-label="Close menu"
           onClick={() => setMobileOpen(false)}
-          className="rounded-xl border border-white/10 p-2 text-slate-400 transition hover:bg-white/5 hover:text-white lg:hidden"
+          className="rounded-xl border border-contrast/10 p-2 text-slate-400 transition hover:bg-contrast/5 hover:text-text-main lg:hidden"
         >
           <FaTimes className="h-4 w-4" />
         </button>
@@ -74,24 +74,24 @@ const Sidebar = ({
 
       {/* Signed-in User Micro-Card */}
       {!isCollapsed && (
-        <div className="relative mb-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#142238]/80 to-[#101A2E]/90 p-3.5 shadow-3d-sm backdrop-blur-md">
+        <div className="relative mb-6 overflow-hidden rounded-2xl border border-contrast/[0.08] bg-gradient-to-b from-card/80 to-secondary/90 p-3.5 shadow-3d-sm backdrop-blur-md">
           {/* Top inner bevel highlight */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
           <div className="flex items-center gap-3">
             <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-sm font-bold text-white shadow-glow-cyan-sm">
               {(user?.name || 'U').charAt(0).toUpperCase()}
-              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#101A2E] bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-secondary bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-slate-400">Signed in as</p>
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-sm font-semibold text-text-main">
                 {user?.name || 'Campus user'}
               </p>
             </div>
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.06] pt-2">
+          <div className="mt-2.5 flex items-center justify-between border-t border-contrast/[0.06] pt-2">
             <span className="text-[11px] font-medium text-slate-400">Role</span>
             <Badge variant="cyan" size="sm" dot className="capitalize">
               {user?.role || 'student'}
@@ -116,8 +116,8 @@ const Sidebar = ({
             className={({ isActive }) =>
               `group relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 select-none ${
                 isActive
-                  ? 'bg-gradient-to-r from-primary-600/35 via-cyan-500/20 to-transparent text-white border border-cyan-400/40 shadow-[0_0_20px_-3px_rgba(34,211,238,0.25),inset_0_1px_0_rgba(255,255,255,0.15)] font-semibold'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.05] hover:border-white/10 border border-transparent'
+                  ? 'bg-gradient-to-r from-primary-600/35 via-cyan-500/20 to-transparent text-text-main border border-cyan-400/40 shadow-[0_0_20px_-3px_rgba(34,211,238,0.25),inset_0_1px_0_rgba(255,255,255,0.15)] font-semibold'
+                  : 'text-slate-400 hover:text-text-main hover:bg-contrast/[0.05] hover:border-contrast/10 border border-transparent'
               } ${isCollapsed ? 'justify-center px-2' : ''}`
             }
           >
@@ -160,11 +160,11 @@ const Sidebar = ({
 
       {/* Desktop Collapse / Expand Toggle Button */}
       {setIsCollapsed && (
-        <div className="hidden lg:block pt-3 border-t border-white/[0.06]">
+        <div className="hidden lg:block pt-3 border-t border-contrast/[0.06]">
           <button
             type="button"
             onClick={() => setIsCollapsed((prev) => !prev)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] p-2 text-xs font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white active:scale-95"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-contrast/[0.06] bg-contrast/[0.02] p-2 text-xs font-medium text-slate-400 transition hover:bg-contrast/[0.06] hover:text-text-main active:scale-95"
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >

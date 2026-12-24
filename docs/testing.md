@@ -104,6 +104,8 @@ npm run test:e2e
 
 Current integration coverage includes authentication/JWT rejection, direct role authorization, vehicle verification field injection and review, area/slot validation, and signed-QR input rejection. Colombo date-helper unit tests run without MongoDB. Feedback, notification, report, reservation lifecycle, security action, concurrency, and password-reset integration cases require `MONGO_TEST_URI`; transaction cases also require a replica set. Skipped tests are not passed tests.
 
+The Playwright suite also includes `client/e2e/theme.spec.js`, which checks that the theme follows the system setting before the app renders, that the navbar toggle overrides it and survives a reload, and runs the axe `color-contrast` rule (via `@axe-core/playwright`) on the public, student, and admin pages in both light and dark themes. A new contrast failure there usually means a colour that does not change between themes was used on a themed surface; see "Light and dark theme" in the README.
+
 ## External services
 
 No SMTP credentials are required for the current suite. `server/test/emailVerification.test.js` mocks `nodemailer` and reads the link from the captured message; other delivery tests should do the same or mock `services/email.js`. Do not send mail to real accounts. Server tests use the local storage driver (`server/uploads`); `server/test/storage.test.js` runs the S3 driver with the real AWS SDK against a local fake endpoint, so no cloud credentials are needed. The Playwright verification flow (`client/e2e/email-verification.spec.js`) stores a known token hash in the E2E database instead of reading email. Never point `MONGO_TEST_URI` at Atlas production or a shared development database.

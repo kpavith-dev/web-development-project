@@ -124,13 +124,13 @@ const VehiclesPage = () => {
           <div className="flex items-center gap-4">
             {/* 3D Glowing Vehicle Emblem */}
             <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/80 backdrop-blur-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-panel-deep/80 backdrop-blur-sm">
                 <FaCar className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
               </div>
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main">
                   Vehicle verification
                 </h1>
                 <span className="hidden sm:inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" />
@@ -173,7 +173,7 @@ const VehiclesPage = () => {
           pagination && pagination.total !== undefined ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-slate-400 w-full">
               <span className="font-medium text-slate-400">
-                <span className="font-semibold text-white">{pagination.total}</span> vehicles
+                <span className="font-semibold text-text-main">{pagination.total}</span> vehicles
               </span>
               <div className="flex items-center gap-2">
                 <Button
@@ -183,11 +183,11 @@ const VehiclesPage = () => {
                   disabled={pagination.page <= 1}
                   onClick={() => setFilters({ ...filters, page: filters.page - 1 })}
                   leftIcon={<FaChevronLeft className="h-3 w-3" />}
-                  className="h-8 w-8 !p-0 border-white/10"
+                  className="h-8 w-8 !p-0 border-contrast/10"
                 />
                 <span className="px-2 text-xs sm:text-sm font-medium text-slate-400">
-                  Page <span className="font-semibold text-white">{pagination.page}</span> of{' '}
-                  <span className="font-semibold text-white">{pagination.totalPages || 1}</span>
+                  Page <span className="font-semibold text-text-main">{pagination.page}</span> of{' '}
+                  <span className="font-semibold text-text-main">{pagination.totalPages || 1}</span>
                 </span>
                 <Button
                   variant="secondary"
@@ -196,7 +196,7 @@ const VehiclesPage = () => {
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
                   leftIcon={<FaChevronRight className="h-3 w-3" />}
-                  className="h-8 w-8 !p-0 border-white/10"
+                  className="h-8 w-8 !p-0 border-contrast/10"
                 />
               </div>
             </div>
@@ -205,7 +205,7 @@ const VehiclesPage = () => {
       >
         <div className="-m-6 overflow-x-auto">
           <table className="w-full min-w-[1050px] text-left text-sm">
-            <thead className="border-b border-white/10 bg-secondary/80 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-contrast/10 bg-secondary/80 text-xs font-semibold uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="px-6 py-4">Vehicle / owner</th>
                 <th className="px-6 py-4">Details</th>
@@ -214,7 +214,7 @@ const VehiclesPage = () => {
                 <th className="px-6 py-4">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-contrast/5">
               {loading ? (
                 <tr>
                   <td colSpan="5" className="p-12 text-center text-slate-400">
@@ -226,9 +226,9 @@ const VehiclesPage = () => {
                 </tr>
               ) : vehicles.length ? (
                 vehicles.map((vehicle) => (
-                  <tr key={vehicle._id} className="border-b border-white/5 align-top transition-colors hover:bg-white/[0.03] last:border-0">
+                  <tr key={vehicle._id} className="border-b border-contrast/5 align-top transition-colors hover:bg-contrast/[0.03] last:border-0">
                     <td className="px-6 py-4">
-                      <p className="font-bold tracking-tight text-white text-base">{vehicle.vehicleNumber}</p>
+                      <p className="font-bold tracking-tight text-text-main text-base">{vehicle.vehicleNumber}</p>
                       <p className="text-sm font-medium text-slate-300 mt-0.5">{vehicle.user?.name || 'Owner unavailable'}</p>
                       <p className="text-xs text-slate-400 mt-0.5">{vehicle.user?.email || ''}</p>
                     </td>
@@ -237,7 +237,7 @@ const VehiclesPage = () => {
                         <Badge variant="cyan" size="sm" className="font-semibold uppercase tracking-wider">
                           {vehicle.vehicleType === 'ev' ? 'EV' : vehicle.vehicleType}
                         </Badge>
-                        <span className="font-medium text-white capitalize">
+                        <span className="font-medium text-text-main capitalize">
                           {vehicle.vehicleBrand || 'No brand'} {vehicle.model || ''}
                         </span>
                       </div>
@@ -292,7 +292,7 @@ const VehiclesPage = () => {
                           size="xs"
                           leftIcon={<FaPowerOff className="h-3 w-3" />}
                           onClick={() => toggleActive(vehicle)}
-                          className="border-white/10 text-slate-300 hover:text-white hover:border-white/20 font-medium"
+                          className="border-contrast/10 text-slate-300 hover:text-text-main hover:border-contrast/20 font-medium"
                         >
                           {vehicle.isActive ? 'Deactivate' : 'Activate'}
                         </Button>
@@ -318,9 +318,9 @@ const VehiclesPage = () => {
       {/* Rejection Modal */}
       {rejecting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-md p-4">
-          <section className="w-full max-w-md rounded-2xl border border-white/10 bg-gradient-to-b from-[#142238] to-[#101A2E] p-6 shadow-2xl text-text-main relative">
+          <section className="w-full max-w-md rounded-2xl border border-contrast/10 bg-gradient-to-b from-card to-secondary p-6 shadow-2xl text-text-main relative">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80" />
-            <h2 className="text-lg font-semibold tracking-tight text-white">Reject vehicle</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-text-main">Reject vehicle</h2>
             <p className="mt-1 text-sm text-slate-400">Give the owner a clear reason so they can correct and resubmit it.</p>
             <textarea
               value={reason}
@@ -334,7 +334,7 @@ const VehiclesPage = () => {
                 variant="ghost"
                 size="md"
                 onClick={() => setRejecting(null)}
-                className="border border-white/10 text-slate-300 hover:bg-white/5"
+                className="border border-contrast/10 text-slate-300 hover:bg-contrast/5"
               >
                 Cancel
               </Button>

@@ -23,11 +23,11 @@ const Card3D = ({
 
   // Elevation styles
   const elevationStyles = {
-    flat: 'shadow-none border-white/5',
-    sm: 'shadow-3d-sm border-white/5',
-    md: 'shadow-3d border-white/10',
-    lg: 'shadow-3d-lg border-white/15',
-  }[elevation] || 'shadow-3d border-white/10';
+    flat: 'shadow-none border-contrast/5',
+    sm: 'shadow-3d-sm border-contrast/5',
+    md: 'shadow-3d border-contrast/10',
+    lg: 'shadow-3d-lg border-contrast/15',
+  }[elevation] || 'shadow-3d border-contrast/10';
 
   // Glow styles
   const glowStyles = {
@@ -38,7 +38,7 @@ const Card3D = ({
 
   // Interactive hover 3D styles
   const interactiveStyles = isInteractive
-    ? 'cursor-pointer transition-all duration-250 ease-bounce-soft hover:-translate-y-1 hover:shadow-3d-hover hover:border-cyan-500/40 active:translate-y-0 active:shadow-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D1A]'
+    ? 'cursor-pointer transition-all duration-250 ease-bounce-soft hover:-translate-y-1 hover:shadow-3d-hover hover:border-cyan-500/40 active:translate-y-0 active:shadow-3d focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
     : 'transition-shadow duration-200';
 
   return (
@@ -64,7 +64,7 @@ const Card3D = ({
 
       {/* Header Slot */}
       {header && (
-        <div className="border-b border-white/5 px-6 py-4">
+        <div className="border-b border-contrast/5 px-6 py-4">
           {header}
         </div>
       )}
@@ -74,7 +74,7 @@ const Card3D = ({
 
       {/* Footer Slot */}
       {footer && (
-        <div className="border-t border-white/5 bg-secondary/30 px-6 py-4">
+        <div className="border-t border-contrast/5 bg-secondary/30 px-6 py-4">
           {footer}
         </div>
       )}

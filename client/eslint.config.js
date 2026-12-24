@@ -29,6 +29,11 @@ export default [
     }
   },
   {
+    // Classic browser scripts copied as-is from public/ (e.g. theme-init.js).
+    files: ['public/**/*.js'],
+    languageOptions: { ecmaVersion: 2019, sourceType: 'script', globals: globals.browser }
+  },
+  {
     // Node-side tooling: Vite/Tailwind/PostCSS/Playwright configs and E2E specs.
     files: ['*.config.js', 'e2e/**/*.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node, ...globals.browser } },

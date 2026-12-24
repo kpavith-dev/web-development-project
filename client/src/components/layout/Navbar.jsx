@@ -1,6 +1,7 @@
 import { FaBars, FaBell, FaSignOutAlt } from 'react-icons/fa';
 import NotificationDropdown from './NotificationDropdown';
 import Badge from '../Badge';
+import ThemeToggle from '../ThemeToggle';
 import PropTypes from 'prop-types';
 import { userShape, notificationShape } from '../../utils/propShapes';
 
@@ -21,7 +22,7 @@ const Navbar = ({
   markRead,
 }) => {
   return (
-    <header className="relative mb-6 flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0E172B]/85 px-4 py-3.5 shadow-3d-sm backdrop-blur-xl sm:px-6">
+    <header className="relative mb-6 flex items-center justify-between gap-4 rounded-2xl border border-contrast/[0.08] bg-panel/85 px-4 py-3.5 shadow-3d-sm backdrop-blur-xl sm:px-6">
       {/* Top subtle inner bevel highlight */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/25 to-transparent" />
 
@@ -31,13 +32,13 @@ const Navbar = ({
           type="button"
           aria-label="Open menu"
           onClick={onOpenMobileMenu}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 shadow-3d-sm transition-all duration-200 hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-cyan-300 active:scale-95 lg:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-contrast/10 bg-contrast/[0.03] text-slate-300 shadow-3d-sm transition-all duration-200 hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-cyan-300 active:scale-95 lg:hidden"
         >
           <FaBars className="h-4 w-4" />
         </button>
 
         <div className="min-w-0">
-          <h2 className="truncate text-base sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h2 className="truncate text-base sm:text-xl font-bold tracking-tight text-text-main flex items-center gap-2">
             <span>Campus Parking Control Center</span>
           </h2>
           <p className="hidden sm:block text-xs text-slate-400 truncate mt-0.5">
@@ -49,7 +50,7 @@ const Navbar = ({
       {/* Right: User Chip, Notifications, Sign Out */}
       <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
         {/* User Status Chip */}
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-secondary/80 px-3.5 py-1.5 shadow-3d-sm backdrop-blur-md">
+        <div className="flex items-center gap-2 rounded-full border border-contrast/10 bg-secondary/80 px-3.5 py-1.5 shadow-3d-sm backdrop-blur-md">
           <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-primary text-xs font-bold text-white shadow-glow-cyan-sm">
             {(user?.name || 'U').charAt(0).toUpperCase()}
           </div>
@@ -61,6 +62,8 @@ const Navbar = ({
           </Badge>
         </div>
 
+        <ThemeToggle />
+
         {/* Notifications Popover Controller */}
         <div className="relative">
           <button
@@ -70,7 +73,7 @@ const Navbar = ({
             className={`relative flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-200 shadow-3d-sm active:scale-95 ${
               showNotifications
                 ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300 shadow-glow-cyan-sm'
-                : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-cyan-300'
+                : 'border-contrast/10 bg-contrast/[0.03] text-slate-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 hover:text-cyan-300'
             }`}
           >
             <FaBell className="h-4 w-4" />

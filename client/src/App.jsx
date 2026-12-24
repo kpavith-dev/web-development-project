@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import MainLayout from './layouts/MainLayout';
 import LoginPage from './pages/LoginPage';
 import { useAuth } from './context/AuthContext';
+import { useTheme } from './context/ThemeContext';
 
 // Pages are code-split so each role only downloads the screens it opens.
 // LoginPage stays in the main bundle because it is the first screen most visitors see.
@@ -24,13 +25,14 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 
 const PageFallback = () => (
-  <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">
+  <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm text-text-secondary">
     Loading…
   </div>
 );
 
 const App = () => {
   const { user } = useAuth();
+  const { theme } = useTheme();
   const protectedPage = (page, roles) => (user && (!roles || roles.includes(user.role)) ? <MainLayout>{page}</MainLayout> : <Navigate to={user ? '/dashboard' : '/login'} replace />);
 
   return (
@@ -56,7 +58,7 @@ const App = () => {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
-      <ToastContainer position="top-right" theme="dark" />
+      <ToastContainer position="top-right" theme={theme} />
     </>
   );
 };

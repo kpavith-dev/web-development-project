@@ -275,13 +275,13 @@ const ProfilePage = () => {
           <div className="flex items-center gap-4">
             {/* 3D Glowing User Emblem */}
             <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-cyan-500 p-0.5 shadow-glow-cyan-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#0A1020]/80 backdrop-blur-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-panel-deep/80 backdrop-blur-sm">
                 <FaUser className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
               </div>
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-main">
                   My profile
                 </h1>
                 <span className="hidden sm:inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" />
@@ -313,7 +313,7 @@ const ProfilePage = () => {
       <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr] items-start">
         {/* Profile Information Section */}
         <Card3D as="section" aria-labelledby="profile-info-heading" elevation="md">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-contrast/5 pb-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-500/30 bg-primary-950/40 text-primary-300 shadow-[0_0_12px_-2px_rgba(59,130,246,0.25)]">
                 <FaUser className="text-base" />
@@ -417,15 +417,15 @@ const ProfilePage = () => {
           ) : (
             <div className="mt-6 space-y-4">
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Name</p>
                   <p className="mt-1.5 font-semibold text-text-main text-sm sm:text-base break-words">{profile.name || '—'}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Email</p>
                   <p className="mt-1.5 font-semibold text-text-main text-sm sm:text-base break-words">{profile.email || '—'}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Role</p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <p className="font-semibold capitalize text-text-main text-sm sm:text-base">{profile.role || 'student'}</p>
@@ -434,19 +434,19 @@ const ProfilePage = () => {
                     </Badge>
                   </div>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Registration number</p>
                   <p className="mt-1.5 font-semibold text-text-main text-sm sm:text-base break-words">{profile.registrationNumber || '—'}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Faculty</p>
                   <p className="mt-1.5 font-semibold text-text-main text-sm sm:text-base break-words">{profile.faculty || '—'}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Department</p>
                   <p className="mt-1.5 font-semibold text-text-main text-sm sm:text-base break-words">{profile.department || '—'}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-white/15 md:col-span-2">
+                <div className="rounded-xl border border-contrast/5 bg-secondary/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:border-contrast/15 md:col-span-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Phone number</p>
                   <p className="mt-1.5 font-semibold text-text-main text-sm sm:text-base break-words">{profile.phoneNumber || '—'}</p>
                 </div>
@@ -458,7 +458,7 @@ const ProfilePage = () => {
         {/* My Vehicles Section */}
         <section aria-labelledby="my-vehicles-heading" className="space-y-6">
           <Card3D elevation="md">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-contrast/5 pb-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 shadow-[0_0_12px_-2px_rgba(34,211,238,0.25)]">
                   <FaCar className="text-base" />
@@ -585,11 +585,11 @@ const ProfilePage = () => {
                 {editingVehicleId && !vehicleImage && (() => {
                   const currentEditingVehicle = vehicles.find((v) => v._id === editingVehicleId);
                   return currentEditingVehicle?.imageUrl ? (
-                    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-secondary/50 p-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-contrast/10 bg-secondary/50 p-3">
                       <img
                         src={currentEditingVehicle.imageUrl}
                         alt={currentEditingVehicle.vehicleNumber || 'Vehicle photo'}
-                        className="h-14 w-14 rounded-lg object-cover border border-white/10 shadow-sm"
+                        className="h-14 w-14 rounded-lg object-cover border border-contrast/10 shadow-sm"
                         onError={(e) => { e.currentTarget.style.display = 'none'; }}
                       />
                       <div className="flex-1 min-w-0">
@@ -614,12 +614,12 @@ const ProfilePage = () => {
                         <img
                           src={imagePreviewUrl}
                           alt="Vehicle preview"
-                          className="h-20 w-28 rounded-xl object-cover border border-white/15 shadow-md bg-canvas"
+                          className="h-20 w-28 rounded-xl object-cover border border-contrast/15 shadow-md bg-canvas"
                         />
                       </div>
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-bold text-white truncate max-w-[200px] sm:max-w-xs">
+                          <p className="text-sm font-bold text-text-main truncate max-w-[200px] sm:max-w-xs">
                             {vehicleImage.name}
                           </p>
                           <Badge variant="cyan" size="sm" dot>
@@ -667,7 +667,7 @@ const ProfilePage = () => {
                   </div>
                 ) : (
                   /* Dropzone & File Input */
-                  <div className="rounded-2xl border-2 border-dashed border-white/10 bg-secondary/40 p-4 transition-all duration-200 hover:border-cyan-500/30 hover:bg-secondary/60">
+                  <div className="rounded-2xl border-2 border-dashed border-contrast/10 bg-secondary/40 p-4 transition-all duration-200 hover:border-cyan-500/30 hover:bg-secondary/60">
                     <div className="flex flex-col items-center justify-center text-center py-2">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/25 bg-cyan-950/40 text-cyan-300 shadow-[0_0_12px_-2px_rgba(34,211,238,0.25)] mb-2">
                         <FaCloudUploadAlt className="text-xl" />
@@ -727,7 +727,7 @@ const ProfilePage = () => {
           </Card3D>
 
           <Card3D elevation="md">
-            <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-5">
+            <div className="flex items-center justify-between border-b border-contrast/5 pb-4 mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 shadow-[0_0_12px_-2px_rgba(34,211,238,0.25)]">
                   <FaCar className="text-sm" />
@@ -753,8 +753,8 @@ const ProfilePage = () => {
                     key={vehicle._id}
                     className={`group relative overflow-hidden rounded-xl border p-4 sm:p-5 shadow-3d-sm transition-all duration-200 ${
                       vehicle.isPrimary
-                        ? 'border-amber-500/30 bg-gradient-to-b from-[#141F36] to-[#0E1726] shadow-[0_4px_20px_-4px_rgba(245,158,11,0.12)] hover:border-amber-500/50'
-                        : 'border-white/10 bg-secondary/70 hover:border-cyan-500/30 hover:bg-card-hover/40 hover:shadow-3d'
+                        ? 'border-amber-500/30 bg-gradient-to-b from-card to-secondary-dark shadow-[0_4px_20px_-4px_rgba(245,158,11,0.12)] hover:border-amber-500/50'
+                        : 'border-contrast/10 bg-secondary/70 hover:border-cyan-500/30 hover:bg-card-hover/40 hover:shadow-3d'
                     }`}
                   >
                     {/* Subtle top edge highlight bevel */}
@@ -779,7 +779,7 @@ const ProfilePage = () => {
                           </div>
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <h4 className="text-base sm:text-lg font-bold tracking-tight text-white">
+                              <h4 className="text-base sm:text-lg font-bold tracking-tight text-text-main">
                                 {vehicle.vehicleNumber}
                               </h4>
                               {vehicle.isPrimary && (
@@ -820,7 +820,7 @@ const ProfilePage = () => {
 
                       {/* Metadata Grid (only rendered when values exist) */}
                       {(vehicle.registrationNumber || vehicle.color || vehicle.model || vehicle.vehicleBrand) && (
-                        <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-white/5 bg-canvas-subtle/50 p-3 sm:grid-cols-4 text-xs">
+                        <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-contrast/5 bg-canvas-subtle/50 p-3 sm:grid-cols-4 text-xs">
                           {vehicle.vehicleBrand && (
                             <div>
                               <span className="text-text-muted uppercase tracking-wider font-semibold text-[10px]">Brand</span>
@@ -859,7 +859,7 @@ const ProfilePage = () => {
                       )}
 
                       {/* Actions Footer */}
-                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/5 pt-3">
+                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-contrast/5 pt-3">
                         {!vehicle.isPrimary && (
                           <Button
                             variant="secondary"
@@ -903,8 +903,8 @@ const ProfilePage = () => {
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-canvas-subtle/40 px-6 py-10 text-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/5 bg-secondary/80 text-text-muted shadow-inner-depth">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-contrast/10 bg-canvas-subtle/40 px-6 py-10 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-contrast/5 bg-secondary/80 text-text-muted shadow-inner-depth">
                   <FaCar className="text-xl text-text-muted" />
                 </div>
                 <p className="text-sm font-medium text-text-secondary">
@@ -959,7 +959,7 @@ const ProfilePage = () => {
           <div className="space-y-4 text-sm">
             <p className="text-text-secondary leading-relaxed">
               Are you sure you want to delete vehicle{' '}
-              <span className="font-bold text-white font-mono px-1.5 py-0.5 rounded-md bg-secondary border border-white/10">
+              <span className="font-bold text-text-main font-mono px-1.5 py-0.5 rounded-md bg-secondary border border-contrast/10">
                 {deletingVehicle.vehicleNumber}
               </span>
               ?
