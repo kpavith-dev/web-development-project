@@ -1,22 +1,32 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import MainLayout from './layouts/MainLayout';
 import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
-import ReservationsPage from './pages/ReservationsPage';
-import AreasPage from './pages/AreasPage';
-import SlotsPage from './pages/SlotsPage';
-import SecurityPage from './pages/SecurityPage';
-import ReportsPage from './pages/ReportsPage';
-import ProfilePage from './pages/ProfilePage';
-import UsersPage from './pages/UsersPage';
-import VehiclesPage from './pages/VehiclesPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
 import { useAuth } from './context/AuthContext';
+
+// Pages are code-split so each role only downloads the screens it opens.
+// LoginPage stays in the main bundle because it is the first screen most visitors see.
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ReservationsPage = lazy(() => import('./pages/ReservationsPage'));
+const AreasPage = lazy(() => import('./pages/AreasPage'));
+const SlotsPage = lazy(() => import('./pages/SlotsPage'));
+const SecurityPage = lazy(() => import('./pages/SecurityPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const UsersPage = lazy(() => import('./pages/UsersPage'));
+const VehiclesPage = lazy(() => import('./pages/VehiclesPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+
+const PageFallback = () => (
+  <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">
+    Loading…
+  </div>
+);
 
 const App = () => {
   const { user } = useAuth();
@@ -24,6 +34,7 @@ const App = () => {
 
   return (
     <>
+      <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
         <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
@@ -41,6 +52,7 @@ const App = () => {
         <Route path="/vehicles" element={protectedPage(<VehiclesPage />, ['admin'])} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
       <ToastContainer position="top-right" theme="dark" />
     </>
   );

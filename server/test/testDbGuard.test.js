@@ -5,11 +5,7 @@ import {
   isTestDatabaseName,
   assertSafeTestUri,
   assertSafeTestConnection,
-  connectTestDatabase,
-  parseMongoTarget,
-  areMongoTargetsEquivalent,
-  normalizeMongoHost,
-  TEST_DB_NAME_PATTERN
+  connectTestDatabase
 } from './testDbGuard.js';
 
 describe('Integration test database safety guard', () => {

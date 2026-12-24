@@ -418,7 +418,6 @@ describe('Safe Dedicated E2E Test Harness', () => {
     test('starts HTTP server successfully when all safety conditions are met', async () => {
       const mockDisconnect = vi.fn().mockResolvedValue(true);
       const mockConnect = vi.fn().mockResolvedValue(true);
-      let listenCallback;
       const mockClose = vi.fn((cb) => cb && cb());
 
       const mockMongoose = {
@@ -437,7 +436,6 @@ describe('Safe Dedicated E2E Test Harness', () => {
       const mockHttpServer = {
         once: vi.fn(),
         listen: vi.fn((port, host, cb) => {
-          listenCallback = cb;
           cb();
         }),
         close: mockClose

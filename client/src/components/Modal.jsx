@@ -1,4 +1,5 @@
-import React, { useEffect, useId } from 'react';
+import { useEffect, useId } from 'react';
+import PropTypes from 'prop-types';
 
 /**
  * Modal - Premium SaaS 3D Dialog Overlay
@@ -146,6 +147,21 @@ const Modal = ({
       </div>
     </div>
   );
+};
+
+Modal.propTypes = {
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func.isRequired,
+  title: PropTypes.node,
+  description: PropTypes.node,
+  children: PropTypes.node,
+  footer: PropTypes.node,
+  size: PropTypes.oneOf(['sm', 'md', 'lg', 'xl', '2xl', 'full']),
+  showCloseButton: PropTypes.bool,
+  closeOnOverlayClick: PropTypes.bool,
+  closeOnEscape: PropTypes.bool,
+  glow: PropTypes.oneOf(['none', 'cyan', 'blue']),
+  className: PropTypes.string
 };
 
 export default Modal;

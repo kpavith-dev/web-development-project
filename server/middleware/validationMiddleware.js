@@ -89,7 +89,7 @@ export const validateUserUpdate = [
   body('vehicleNumber')
     .optional()
     .trim()
-    .matches(/^[A-Z0-9\-]+$/i).withMessage('Invalid vehicle number format'),
+    .matches(/^[A-Z0-9-]+$/i).withMessage('Invalid vehicle number format'),
 ];
 
 // Parking slot validation

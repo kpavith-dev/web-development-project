@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaCalendarPlus,
@@ -64,7 +64,7 @@ const ReservationsPage = () => {
     }
   };
 
-  const loadSlots = async () => {
+  const loadSlots = useCallback(async () => {
     if (!form.bookingDate || !form.arrivalTime || !form.departureTime) return;
     setLoadingSlots(true);
     try {
@@ -83,7 +83,7 @@ const ReservationsPage = () => {
     } finally {
       setLoadingSlots(false);
     }
-  };
+  }, [form.bookingDate, form.arrivalTime, form.departureTime, form.vehicle, vehicles]);
 
   useEffect(() => {
     loadReservations();
@@ -96,7 +96,7 @@ const ReservationsPage = () => {
 
   useEffect(() => {
     loadSlots();
-  }, [form.bookingDate, form.arrivalTime, form.departureTime, form.vehicle, vehicles]);
+  }, [loadSlots]);
 
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? 'http://localhost:5000' : undefined);
@@ -105,7 +105,7 @@ const ReservationsPage = () => {
     });
     socket.on('slot:updated', loadSlots);
     return () => socket.disconnect();
-  }, [form.bookingDate, form.arrivalTime, form.departureTime, form.vehicle, vehicles]);
+  }, [loadSlots]);
 
   const reserve = async (event) => {
     event.preventDefault();

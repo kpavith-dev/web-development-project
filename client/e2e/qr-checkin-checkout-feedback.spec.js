@@ -8,7 +8,6 @@ import {
   validateE2EEnvironment,
   assertSafeE2EConnection,
   REQUIRED_E2E_DB_NAME,
-  REQUIRED_E2E_PORT,
   FORBIDDEN_DEV_PORT
 } from '../../server/e2eHarness.js';
 import {
@@ -110,7 +109,6 @@ test.describe.serial('Isolated QR Verification, Check-in, Check-out and Feedback
   let testStudentId = '';
 
   let testStudent2Token = '';
-  let testStudent2User = null;
 
   let testSecurityToken = '';
   let testSecurityUser = null;
@@ -134,7 +132,6 @@ test.describe.serial('Isolated QR Verification, Check-in, Check-out and Feedback
 
   let todayResDoc = null;
   let todayReservationCode = '';
-  let qrPassToday = '';
 
   test.beforeAll(async () => {
     // 1. Mandatory Database Safety Guard: Verify NODE_ENV is strictly 'test'
@@ -242,12 +239,6 @@ test.describe.serial('Isolated QR Verification, Check-in, Check-out and Feedback
     });
     createdUserIds.push(dbStudent2._id);
     testStudent2Token = jwt.sign({ id: dbStudent2._id }, testEnvConfig.JWT_SECRET, { expiresIn: '7d' });
-    testStudent2User = {
-      id: dbStudent2._id.toString(),
-      name: dbStudent2.name,
-      email: dbStudent2.email,
-      role: dbStudent2.role
-    };
 
     // Security user
     const hashedSecurityPassword = await bcrypt.hash(testSecurity.password, 10);
@@ -630,7 +621,6 @@ test.describe.serial('Isolated QR Verification, Check-in, Check-out and Feedback
       slotId: availableSlotId,
       vehicleId: testVehicleId
     });
-    qrPassToday = generated.qrData;
 
     const arrivalDt = campusDateTime(bookingDate, arrivalTime);
     const expiresAt = new Date(arrivalDt.getTime() + 15 * 60 * 1000);

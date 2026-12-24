@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const vendor = (...packages) => new RegExp(`[\\\\/]node_modules[\\\\/](?:${packages.join('|')})[\\\\/]`);
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -11,12 +13,15 @@ export default defineConfig({
     }
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-charts': ['chart.js', 'react-chartjs-2'],
-          'vendor-ui': ['react-icons', 'react-toastify']
+        // Split large, rarely-changing vendor code into separately cached chunks.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: vendor('react', 'react-dom', 'react-router', 'react-router-dom', 'scheduler') },
+            { name: 'vendor-charts', test: vendor('chart\\.js', 'react-chartjs-2', '@kurkle') },
+            { name: 'vendor-ui', test: vendor('react-icons', 'react-toastify') }
+          ]
         }
       }
     }

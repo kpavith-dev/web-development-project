@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { Sidebar, Navbar } from '../components/layout';
+import PropTypes from 'prop-types';
 
 /**
  * MainLayout - Premium 3D Dark SaaS Layout
@@ -118,6 +119,10 @@ const MainLayout = ({ children }) => {
       </div>
     </div>
   );
+};
+
+MainLayout.propTypes = {
+  children: PropTypes.node.isRequired
 };
 
 export default MainLayout;

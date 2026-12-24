@@ -1,6 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { FaBell, FaCheck } from 'react-icons/fa';
 import Badge from '../Badge';
+import PropTypes from 'prop-types';
+import { notificationShape } from '../../utils/propShapes';
 
 /**
  * NotificationDropdown - Premium 3D Dark SaaS Notification Popover
@@ -121,6 +123,14 @@ const NotificationDropdown = ({
       </div>
     </div>
   );
+};
+
+NotificationDropdown.propTypes = {
+  isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
+  notifications: PropTypes.arrayOf(notificationShape),
+  markAllRead: PropTypes.func,
+  markRead: PropTypes.func
 };
 
 export default NotificationDropdown;

@@ -2,7 +2,7 @@ import express from 'express';
 import { createReservation, getReservations, updateReservation, deleteReservation, checkInReservation, checkOutReservation } from '../controllers/reservationController.js';
 import { authenticate, authorizeRole } from '../middleware/authMiddleware.js';
 import { reservationLimiter } from '../middleware/rateLimitMiddleware.js';
-import { validateReservation, validateMongoId, handleValidationErrors, validatePagination, validateReservationQuery } from '../middleware/validationMiddleware.js';
+import { validateReservation, validateMongoId, handleValidationErrors, validateReservationQuery } from '../middleware/validationMiddleware.js';
 
 const router = express.Router();
 

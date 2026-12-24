@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, BarElement, CategoryScale, LinearScale, Legend, Tooltip } from 'chart.js';
-import { FaChartBar, FaDownload, FaFileCsv } from 'react-icons/fa';
+import { FaChartBar, FaFileCsv } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import api from '../services/api';
 

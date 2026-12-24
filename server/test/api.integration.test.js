@@ -17,7 +17,7 @@ const tokenFor = (user, options = {}) => jwt.sign({ id: user._id.toString() }, p
 
 runtime('API integration and security boundaries', () => {
   const app = createApp();
-  let student; let secondStudent; let admin; let security; let area; let slot;
+  let student; let secondStudent; let admin; let security; let area;
   const auth = (user) => ({ Authorization: `Bearer ${tokenFor(user)}` });
 
   beforeAll(async () => {
@@ -35,7 +35,7 @@ runtime('API integration and security boundaries', () => {
       { name: 'Officer', email: 'security@test.local', password: 'Password1', role: 'security' }
     ]);
     area = await ParkingArea.create({ name: 'Main Parking', totalSlots: 10, openingTime: '06:00', closingTime: '22:00' });
-    slot = await ParkingSlot.create({ slotNumber: 'A-01', parkingArea: area._id, vehicleTypeAllowed: 'car' });
+    await ParkingSlot.create({ slotNumber: 'A-01', parkingArea: area._id, vehicleTypeAllowed: 'car' });
   });
   afterAll(async () => { await mongoose.disconnect(); });
 

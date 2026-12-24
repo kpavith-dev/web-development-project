@@ -1,6 +1,19 @@
 # Smart Campus Parking Management System
 
+[![CI](https://github.com/kpavith-dev/web-development-project/actions/workflows/ci.yml/badge.svg)](https://github.com/kpavith-dev/web-development-project/actions/workflows/ci.yml)
+
 A React, Express, and MongoDB application for campus parking reservations, real-time availability, security verification, and administration.
+
+## Quick start
+
+Requires Node.js 20.19+ (22 LTS recommended) and a local MongoDB.
+
+```sh
+git clone https://github.com/kpavith-dev/web-development-project.git && cd web-development-project
+cp server/.env.example server/.env          # then set MONGO_URI and JWT_SECRET
+(cd server && npm ci && npm run seed && npm run dev)   # API on :5000 (seed prints the demo password)
+(cd client && npm ci && npm run dev)                   # app on http://localhost:5173 (second terminal)
+```
 
 ## Features
 
@@ -13,7 +26,7 @@ A React, Express, and MongoDB application for campus parking reservations, real-
 
 ## Prerequisites
 
-- Node.js 18 or newer
+- Node.js 20.19 or newer (22 LTS recommended; required by mongoose 9 and Vite 8)
 - MongoDB 6+ locally, MongoDB Atlas, or Docker Compose
 
 ## Setup
@@ -27,12 +40,15 @@ A React, Express, and MongoDB application for campus parking reservations, real-
    cd ../client; npm install
    ```
 
-4. Seed demo data (this clears the user, area, and slot collections):
+4. Seed demo data (this clears the user, vehicle, reservation, area, and slot collections):
 
    ```powershell
    cd server
-   node seed.js
+   npm run seed
    ```
+
+   The seed script refuses to run when `NODE_ENV=production` or when `MONGO_URI` points at a non-local
+   database (override with `ALLOW_REMOTE_SEED=true` only for disposable databases).
 
 5. Run the backend and frontend in separate terminals:
 
@@ -49,7 +65,7 @@ On Windows systems that block `npm.ps1`, use `npm.cmd` in place of `npm`.
 
 For local offline development and testing only (never in production):
 
-- Default seeded local credentials in `server/seed.js` provide local testing identities (`admin@campus.com` / `Admin123!` and `security@campus.com` / `Admin123!`).
+- `npm run seed` creates `admin@campus.com`, `security@campus.com`, and `student@campus.com`. There is no fixed default password: set `SEED_PASSWORD` (10+ characters with upper-case, lower-case, and a number), or leave it empty and the script generates a random password and prints it once.
 - To safely provision accounts in non-development or production environments:
   1. Register a primary user through the web registration interface (`/register`).
   2. Provision or elevate roles (e.g. security officer, administrator, lecturer) strictly via the administrative dashboard (`/admin/users`) with strong, unique passwords.
@@ -85,6 +101,10 @@ To maintain facility security and prevent parking squatting, check-in is strictl
 | `PORT` | No | API port; defaults to `5000` |
 | `MONGO_URI` | Yes | MongoDB connection string |
 | `JWT_SECRET` | Yes | Secret used for access tokens and signed QR passes |
+| `JWT_EXPIRES_IN` | No | Session token lifetime; defaults to `1d`. Users can also revoke every session with **Sign out of all devices** on their profile, and a password reset revokes existing sessions. |
+| `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` | No | Per-account lockout after repeated failed sign-ins (defaults `5` attempts, `15` minutes). Resetting the password unlocks the account. |
+| `CSP_CONNECT_SRC`, `CSP_IMG_SRC` | No | Extra Content-Security-Policy origins, only needed when the API/Socket.IO or uploaded images live on another origin |
+| `SEED_PASSWORD`, `ALLOW_REMOTE_SEED` | No | Demo seed password and remote-database override (see Setup) |
 | `CLIENT_URL` | No | Allowed frontend origin; defaults to `http://localhost:5173` |
 | `NODE_ENV` | No | Runtime environment (`development`, `production`, `test`) |
 | `TRUST_PROXY` | No | Set to `1`, `loopback`, or trusted proxy IP/subnet when deployed behind a reverse proxy (e.g. Nginx, Docker). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |
@@ -106,11 +126,14 @@ For full Docker and external-platform instructions, environment-variable example
 
 ## Validation
 
-Run a frontend production build:
+Lint both projects and run a frontend production build:
 
 ```powershell
-cd client; npm run build
+cd server; npm run lint
+cd ../client; npm run lint; npm run build
 ```
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs server lint + tests with coverage against a MongoDB replica set, client lint + build, and a production-dependency `npm audit` on every push to `main` and every pull request.
 
 Database-backed tests require a reachable isolated MongoDB test database; application routes return a `503` when their database is unavailable while the health endpoint remains available.
 

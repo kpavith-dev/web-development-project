@@ -50,6 +50,12 @@ services:
       MONGO_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/smart-campus-parking?authSource=admin&directConnection=true
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       CLIENT_URL: ${CLIENT_URL:?set CLIENT_URL in .env}
+      # Optional hardening knobs (defaults shown).
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+      CSP_CONNECT_SRC: ${CSP_CONNECT_SRC:-}
+      CSP_IMG_SRC: ${CSP_IMG_SRC:-}
       TZ: Asia/Colombo
     ports:
       - "5000:5000"

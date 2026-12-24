@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FaChevronLeft, FaChevronRight, FaUserShield } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import api from '../services/api';
@@ -12,7 +12,7 @@ const UsersPage = () => {
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await api.get('/users', { params: { ...filters, limit: 10 } });
@@ -21,9 +21,9 @@ const UsersPage = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || 'Unable to load users.');
     } finally { setLoading(false); }
-  };
+  }, [filters]);
 
-  useEffect(() => { loadUsers(); }, [filters]);
+  useEffect(() => { loadUsers(); }, [loadUsers]);
 
   const updateUser = async (id, update) => {
     const action = update.role ? `change this user's role to ${update.role}` : `${update.isActive ? 'reactivate' : 'deactivate'} this user`;

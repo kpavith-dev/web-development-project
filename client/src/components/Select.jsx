@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import PropTypes from 'prop-types';
 
 /**
  * Select - Premium SaaS 3D Form Select
@@ -142,6 +143,30 @@ const Select = React.forwardRef(
 );
 
 Select.displayName = 'Select';
+
+Select.propTypes = {
+  label: PropTypes.node,
+  id: PropTypes.string,
+  name: PropTypes.string,
+  options: PropTypes.arrayOf(PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.number,
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      label: PropTypes.node,
+      disabled: PropTypes.bool
+    })
+  ])),
+  children: PropTypes.node,
+  placeholder: PropTypes.string,
+  disabled: PropTypes.bool,
+  required: PropTypes.bool,
+  error: PropTypes.node,
+  helperText: PropTypes.node,
+  leftIcon: PropTypes.node,
+  className: PropTypes.string,
+  wrapperClassName: PropTypes.string
+};
 
 export default Select;
 
