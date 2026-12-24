@@ -17,7 +17,7 @@ cp server/.env.example server/.env          # then set MONGO_URI and JWT_SECRET
 
 ## Features
 
-- JWT authentication with role-based server authorization for students, lecturers, staff, security officers, and administrators
+- JWT authentication with email verification and role-based server authorization for students, lecturers, staff, security officers, and administrators
 - Vehicle registration, vehicle-type-aware slot availability, and verified/active vehicle checks
 - Reservation creation, time-overlap prevention, operating-hours validation, QR passes, cancellation, and lifecycle handling
 - Security check-in/check-out using a reservation reference or signed QR pass, with security logs
@@ -67,8 +67,27 @@ For local offline development and testing only (never in production):
 
 - `npm run seed` creates `admin@campus.com`, `security@campus.com`, and `student@campus.com`. There is no fixed default password: set `SEED_PASSWORD` (10+ characters with upper-case, lower-case, and a number), or leave it empty and the script generates a random password and prints it once.
 - To safely provision accounts in non-development or production environments:
-  1. Register a primary user through the web registration interface (`/register`).
+  1. Register a primary user through the web registration interface (`/register`) and open the emailed verification link (see [Email verification](#email-verification)).
   2. Provision or elevate roles (e.g. security officer, administrator, lecturer) strictly via the administrative dashboard (`/admin/users`) with strong, unique passwords.
+
+## Email verification
+
+New accounts must confirm their email address before they can sign in.
+
+- Registering emails a single-use link to `CLIENT_URL/verify-email/<token>` that is valid for 24 hours. Only a SHA-256 hash of the token is stored. Registration no longer signs the user in; the app shows a "Check your email" screen with a **Resend verification email** button.
+- Signing in with the correct password before verifying returns `403` with `code: "EMAIL_NOT_VERIFIED"`, and the sign-in page offers to resend the link. A wrong password still gets the usual `401`, so the verification state is only revealed to the account owner.
+- `POST /api/auth/resend-verification` issues a fresh link (earlier links stop working). It gives the same answer for every address, sends at most one email per account per minute, and is rate limited to 5 requests per IP per 15 minutes.
+- Seeded demo accounts are already verified.
+- **Configure SMTP** (`SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and `SMTP_USER`/`SMTP_PASS` if your server needs them) anywhere people register. Without it nobody can verify a new account, and the server logs a warning at startup in production. In local development (`NODE_ENV=development`) without SMTP, the server prints the verification link to its console instead.
+- **Upgrading an existing database:** accounts created before this feature were never sent a link and would be locked out. After deploying, mark them as verified once:
+
+  ```sh
+  cd server
+  npm run migrate:verify-existing-users -- --dry-run   # report how many accounts would change
+  npm run migrate:verify-existing-users
+  ```
+
+  It only changes unverified accounts that have no pending verification link, so it is safe to re-run.
 
 ## API documentation
 
@@ -114,12 +133,12 @@ To maintain facility security and prevent parking squatting, check-in is strictl
 | `CSP_CONNECT_SRC`, `CSP_IMG_SRC` | No | Extra Content-Security-Policy origins, only needed when the API/Socket.IO or uploaded images live on another origin |
 | `SEED_PASSWORD`, `ALLOW_REMOTE_SEED` | No | Demo seed password and remote-database override (see Setup) |
 | `API_DOCS_ENABLED` | No | `true`/`false` to force Swagger UI at `/api/docs` on or off; by default it is on unless `NODE_ENV=production` |
-| `CLIENT_URL` | No | Allowed frontend origin; defaults to `http://localhost:5173` |
+| `CLIENT_URL` | Production | Allowed frontend origin and the base URL for links in emails; defaults to `http://localhost:5173` outside production |
 | `NODE_ENV` | No | Runtime environment (`development`, `production`, `test`) |
 | `TRUST_PROXY` | No | Set to `1`, `loopback`, or trusted proxy IP/subnet when deployed behind a reverse proxy (e.g. Nginx, Docker). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |
 | `VITE_API_URL` | Frontend build | API URL. Use `/api` for the combined Docker deployment, or the public API URL for split hosting. |
 | `VITE_SOCKET_URL` | Frontend build | Socket.IO URL. Leave empty for same-origin Docker hosting, or set the public API origin for split hosting. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | SMTP settings for password-reset email delivery |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Wherever users register | SMTP settings for email verification and password-reset emails. Without them new accounts cannot be verified (see [Email verification](#email-verification)). |
 
 ## Deployment
 

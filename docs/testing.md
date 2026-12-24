@@ -106,4 +106,4 @@ Current integration coverage includes authentication/JWT rejection, direct role 
 
 ## External services
 
-No SMTP credentials are required for the current suite. Password-reset delivery tests should mock `services/email.js`; do not send mail to real accounts. Never point `MONGO_TEST_URI` at Atlas production or a shared development database.
+No SMTP credentials are required for the current suite. `server/test/emailVerification.test.js` mocks `nodemailer` and reads the link from the captured message; other delivery tests should do the same or mock `services/email.js`. Do not send mail to real accounts. The Playwright verification flow (`client/e2e/email-verification.spec.js`) stores a known token hash in the E2E database instead of reading email. Never point `MONGO_TEST_URI` at Atlas production or a shared development database.

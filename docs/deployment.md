@@ -29,10 +29,10 @@ Copy `.env.example` to `.env`; do not commit it. Replace every placeholder.
 | `MONGO_URI` | Backend MongoDB URI. Compose builds this from the Mongo root credentials. |
 | `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD` | Credentials used only by the Compose MongoDB service. |
 | `JWT_SECRET` | Required signing secret; use 32+ random characters. |
-| `CLIENT_URL` | Required production browser origin, for example `https://parking.example.edu`; no trailing slash. It is the CORS and password-reset origin. |
+| `CLIENT_URL` | Required production browser origin, for example `https://parking.example.edu`; no trailing slash. It is the CORS origin and the base URL for verification and password-reset links. |
 | `VITE_API_URL` | Compiled frontend API URL. Use `/api` for this combined deployment. Use the public API origin plus `/api` when frontend and API are split. |
 | `VITE_SOCKET_URL` | Compiled Socket.IO origin. Leave empty for same-origin Compose hosting; use the public API origin for split hosting. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional password-reset email delivery settings. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Outgoing email for account verification and password resets. Required for sign-ups: new accounts cannot sign in until they open the emailed link. When upgrading an existing database, run `npm run migrate:verify-existing-users` once (see the README). |
 | `TRUST_PROXY` | Reverse proxy trust configuration (`1`, `loopback`, or proxy IP subnet). Defaults to unset/`false` for direct connections to reject spoofed `X-Forwarded-For` headers. |
 | `TZ` | Compose and the image use `Asia/Colombo` for container jobs and logs. |
 

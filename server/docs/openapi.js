@@ -96,7 +96,7 @@ export const openApiSpec = {
   },
   servers: [{ url: '/api', description: 'This server' }],
   tags: [
-    { name: 'Auth', description: 'Registration, sessions, and password reset' },
+    { name: 'Auth', description: 'Registration, email verification, sessions, and password reset' },
     { name: 'Users', description: 'Profile and admin user management' },
     { name: 'Areas', description: 'Parking areas' },
     { name: 'Slots', description: 'Parking slots and availability' },
@@ -128,7 +128,11 @@ export const openApiSpec = {
       Error: {
         type: 'object',
         required: ['success', 'message'],
-        properties: { success: { type: 'boolean', example: false }, message: { type: 'string' } }
+        properties: {
+          success: { type: 'boolean', example: false },
+          message: { type: 'string' },
+          code: { type: 'string', description: 'Machine-readable reason, when the client can act on it', example: 'EMAIL_NOT_VERIFIED' }
+        }
       },
       ValidationError: {
         type: 'object',
@@ -146,6 +150,14 @@ export const openApiSpec = {
       PublicUser: {
         type: 'object',
         properties: { id: objectId, name: { type: 'string' }, email: { type: 'string', format: 'email' }, role: ref('Role') }
+      },
+      Registration: {
+        type: 'object',
+        properties: {
+          user: ref('PublicUser'),
+          verificationRequired: { type: 'boolean', example: true, description: 'Always true: sign-in is blocked until the emailed link is opened' },
+          verificationEmailSent: { type: 'boolean', description: 'False if SMTP is not configured or delivery failed; the user can request another link' }
+        }
       },
       AuthSession: {
         type: 'object',
@@ -307,7 +319,7 @@ export const openApiSpec = {
     // ---------------------------------------------------------------- Auth
     '/auth/register': {
       post: op({ tag: 'Auth', summary: 'Register a student, lecturer, or staff account', auth: false,
-        description: 'Privileged roles (security, admin) can only be granted by an administrator. Rate limited.',
+        description: 'Privileged roles (security, admin) can only be granted by an administrator. No session is returned: a verification link (valid 24 hours) is emailed and sign-in is blocked until it is opened. Rate limited.',
         body: {
           type: 'object', required: ['name', 'email', 'password'],
           properties: {
@@ -317,7 +329,7 @@ export const openApiSpec = {
             role: { type: 'string', enum: ['student', 'lecturer', 'staff'], default: 'student' }
           }
         },
-        responses: { 201: ok(ref('AuthSession'), 'Registered'), 400: errorResponse('ValidationFailed'), 403: errorResponse('Forbidden'), 409: errorResponse('Conflict'), 429: errorResponse('TooManyRequests') } })
+        responses: { 201: ok(ref('Registration'), 'Registered; verification email sent'), 400: errorResponse('ValidationFailed'), 403: errorResponse('Forbidden'), 409: errorResponse('Conflict'), 429: errorResponse('TooManyRequests') } })
     },
     '/auth/login': {
       post: op({ tag: 'Auth', summary: 'Sign in and receive a session token', auth: false,
@@ -327,9 +339,28 @@ export const openApiSpec = {
           200: ok(ref('AuthSession'), 'Signed in'),
           400: errorResponse('ValidationFailed'),
           401: { description: 'Invalid credentials', content: json(ref('Error')) },
-          403: { description: 'Account deactivated', content: json(ref('Error')) },
+          403: { description: 'Account deactivated, or email not verified yet (`code: EMAIL_NOT_VERIFIED`, only after a correct password)', content: json(ref('Error')) },
           423: { description: 'Account temporarily locked after repeated failed sign-ins', content: json(ref('Error')) },
           429: errorResponse('TooManyRequests')
+        } })
+    },
+    '/auth/verify-email/{token}': {
+      get: op({ tag: 'Auth', summary: 'Verify an email address using the emailed link', auth: false,
+        description: 'The client page /verify-email/:token calls this. Each link works once and expires after 24 hours.',
+        params: [{ name: 'token', in: 'path', required: true, schema: { type: 'string', pattern: '^[a-f0-9]{64}$' } }],
+        responses: {
+          200: ok({ type: 'object', properties: { email: { type: 'string', format: 'email' } } }, 'Email verified'),
+          400: { description: 'Link is invalid, already used, or expired', content: json(ref('Error')) }
+        } })
+    },
+    '/auth/resend-verification': {
+      post: op({ tag: 'Auth', summary: 'Email a new verification link', auth: false,
+        description: 'Replaces any earlier link. Always returns the same response so it cannot be used to discover accounts. At most one email per account per minute; rate limited to 5 requests per 15 minutes per IP.',
+        body: { type: 'object', required: ['email'], properties: { email: { type: 'string', format: 'email' } } },
+        responses: {
+          200: ok(null, 'Generic confirmation'),
+          400: errorResponse('ValidationFailed'),
+          429: { description: 'Rate limit exceeded', content: json(ref('Error')) }
         } })
     },
     '/auth/logout': {

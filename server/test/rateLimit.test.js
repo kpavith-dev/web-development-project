@@ -3,7 +3,7 @@ import express from 'express';
 import request from 'supertest';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { apiLimiter, authLimiter, reservationLimiter } from '../middleware/rateLimitMiddleware.js';
+import { apiLimiter, authLimiter, reservationLimiter, verificationEmailLimiter } from '../middleware/rateLimitMiddleware.js';
 import { resolveTrustProxy } from '../app.js';
 import { vehicleUploadDir } from '../routes/vehicleRoutes.js';
 
@@ -20,6 +20,7 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
       if (typeof authLimiter.resetKey === 'function') await authLimiter.resetKey(ip);
       if (typeof apiLimiter.resetKey === 'function') await apiLimiter.resetKey(ip);
       if (typeof reservationLimiter.resetKey === 'function') await reservationLimiter.resetKey(ip);
+      if (typeof verificationEmailLimiter.resetKey === 'function') await verificationEmailLimiter.resetKey(ip);
     }
   };
 
@@ -88,6 +89,22 @@ describe('Rate limit middleware behavior, proxy safety, and upload configuration
     // 6th request must receive 429 because rate limiting is NOT bypassed when NODE_ENV is unset
     const blockedRes = await request(app).post('/auth/login').send({ username: 'attacker', password: 'bad' });
     expect(blockedRes.status).toBe(429);
+  });
+
+  it('limits verification email requests per IP, counting successful requests too', async () => {
+    process.env.NODE_ENV = 'production';
+    const app = express();
+    // The real endpoint always answers 200 (to avoid account enumeration), so successes must count.
+    app.post('/auth/resend-verification', verificationEmailLimiter, (_req, res) => res.json({ success: true }));
+
+    for (let i = 1; i <= 5; i++) {
+      const res = await request(app).post('/auth/resend-verification').send({ email: 'someone@test.local' });
+      expect(res.status).toBe(200);
+    }
+
+    const blockedRes = await request(app).post('/auth/resend-verification').send({ email: 'someone@test.local' });
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.body).toEqual({ success: false, message: 'Too many verification email requests. Please try again later.' });
   });
 
   it('resolves TRUST_PROXY configuration correctly and safely', () => {

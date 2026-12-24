@@ -1,12 +1,33 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import User from '../models/User.js';
-import { sendPasswordResetEmail } from '../services/email.js';
+import { sendPasswordResetEmail, sendVerificationEmail } from '../services/email.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { logger } from '../utils/logger.js';
+import {
+  EMAIL_NOT_VERIFIED,
+  VERIFICATION_RESEND_COOLDOWN_MS,
+  createVerificationToken,
+  hashVerificationToken,
+  isWellFormedVerificationToken
+} from '../utils/emailVerification.js';
 import { signSessionToken } from '../utils/authTokens.js';
 import { isAccountLocked, minutesUntilUnlock, recordFailedLogin, clearFailedLogins } from '../utils/loginLockout.js';
 
 const publicUser = (user) => ({ id: user._id, name: user.name, email: user.email, role: user.role });
+
+const RESEND_VERIFICATION_MESSAGE = 'If that account still needs verification, a new link has been sent. Check your inbox.';
+const INVALID_VERIFICATION_LINK = 'This verification link is invalid or has expired. Please request a new one.';
+
+// Delivery failures never fail the request: the user can ask for another link.
+const deliverVerificationEmail = async (user, token) => {
+  try {
+    return await sendVerificationEmail({ email: user.email, name: user.name, token });
+  } catch (error) {
+    logger.error('Unable to send verification email', error, { userId: String(user._id) });
+    return false;
+  }
+};
 
 export const register = async (req, res) => {
   try {
@@ -22,9 +43,17 @@ export const register = async (req, res) => {
     if (existing) return sendError(res, 'User already exists', 409);
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name: name.trim(), email: email.trim(), password: hashedPassword, role });
+    const { token, fields } = createVerificationToken();
+    const user = await User.create({ name: name.trim(), email: email.trim(), password: hashedPassword, role, ...fields });
+    const verificationEmailSent = await deliverVerificationEmail(user, token);
 
-    return sendSuccess(res, { token: signSessionToken(user), user: publicUser(user) }, 'Registration successful', 201);
+    // No session yet: the account cannot sign in until the emailed link is opened.
+    return sendSuccess(
+      res,
+      { user: publicUser(user), verificationRequired: true, verificationEmailSent },
+      'Registration successful. Check your email for a link to verify your account.',
+      201
+    );
   } catch (error) {
     return sendError(res, error.message, 500);
   }
@@ -48,9 +77,61 @@ export const login = async (req, res) => {
     }
 
     await clearFailedLogins(user);
+    // Checked after the password so only the account owner learns the account is unverified.
+    if (!user.isVerified) {
+      return sendError(res, 'Please verify your email address before signing in. Use the link we emailed you, or request a new one.', 403, { code: EMAIL_NOT_VERIFIED });
+    }
     return sendSuccess(res, { token: signSessionToken(user), user: publicUser(user) }, 'Login successful');
   } catch (error) {
     return sendError(res, error.message, 500);
+  }
+};
+
+export const verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.params;
+    if (!isWellFormedVerificationToken(token)) return sendError(res, INVALID_VERIFICATION_LINK, 400);
+    // One atomic update, so a link can only ever be redeemed once.
+    const user = await User.findOneAndUpdate(
+      { emailVerificationToken: hashVerificationToken(token), emailVerificationExpires: { $gt: new Date() } },
+      {
+        $set: { isVerified: true },
+        $unset: { emailVerificationToken: 1, emailVerificationExpires: 1, emailVerificationSentAt: 1 }
+      },
+      { new: true }
+    );
+    if (!user) return sendError(res, INVALID_VERIFICATION_LINK, 400);
+    return sendSuccess(res, { email: user.email }, 'Email verified. You can now sign in.');
+  } catch (error) {
+    return sendError(res, 'Unable to verify email', 500);
+  }
+};
+
+export const resendVerification = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const { token, fields } = createVerificationToken();
+    // Replaces any earlier link, but only for an active, unverified account that has not been
+    // sent one within the cooldown. Done atomically so parallel requests cannot all send.
+    const user = await User.findOneAndUpdate(
+      {
+        email,
+        isActive: true,
+        isVerified: { $ne: true },
+        $or: [
+          { emailVerificationSentAt: { $exists: false } },
+          { emailVerificationSentAt: { $lte: new Date(Date.now() - VERIFICATION_RESEND_COOLDOWN_MS) } }
+        ]
+      },
+      { $set: fields },
+      { new: true }
+    );
+    // Not awaited, and the reply is identical either way, so neither the body nor the
+    // response time reveals whether the address belongs to an unverified account.
+    if (user) void deliverVerificationEmail(user, token);
+    return sendSuccess(res, null, RESEND_VERIFICATION_MESSAGE);
+  } catch (error) {
+    return sendSuccess(res, null, RESEND_VERIFICATION_MESSAGE);
   }
 };
 

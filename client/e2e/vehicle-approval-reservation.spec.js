@@ -178,7 +178,8 @@ test.describe.serial('Isolated Vehicle Approval and Reservation E2E Tests', () =
       name: testAdmin.name,
       email: testAdmin.email.toLowerCase(),
       password: hashedAdminPassword,
-      role: 'admin'
+      role: 'admin',
+      isVerified: true
     });
     createdUserIds.push(dbAdmin._id);
   });
@@ -251,12 +252,23 @@ test.describe.serial('Isolated Vehicle Approval and Reservation E2E Tests', () =
     expect(registerResponse.status()).toBe(201);
     const registerBody = await registerResponse.json();
     expect(registerBody.success).toBe(true);
-    expect(registerBody.data?.token).toBeTruthy();
-
-    testStudentToken = registerBody.data.token;
-    testStudentUser = registerBody.data.user;
     testStudentId = registerBody.data.user.id;
     createdUserIds.push(new mongoose.Types.ObjectId(testStudentId));
+    await expect(page.getByRole('heading', { name: 'Check your email', level: 1 })).toBeVisible();
+
+    // Stand in for clicking the emailed link (covered by email-verification.spec.js), then sign in.
+    await User.updateOne({ _id: testStudentId }, { $set: { isVerified: true } });
+    await page.goto('/login');
+    await page.getByPlaceholder('Email').fill(testStudent.email);
+    await page.getByPlaceholder('Password').fill(testStudent.password);
+    const [loginResponse] = await Promise.all([
+      page.waitForResponse((res) => res.url().includes('/api/auth/login') && res.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Sign In' }).click()
+    ]);
+    expect(loginResponse.status()).toBe(200);
+    const loginBody = await loginResponse.json();
+    testStudentToken = loginBody.data.token;
+    testStudentUser = loginBody.data.user;
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText('Signed in as')).toBeVisible();

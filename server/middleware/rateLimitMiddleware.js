@@ -25,6 +25,17 @@ export const authLimiter = rateLimit({
   skip: () => process.env.NODE_ENV === 'test',
 });
 
+// Every request may send an email, so unlike authLimiter all requests count, not just failures.
+export const verificationEmailLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5,
+  message: { success: false, message: 'Too many verification email requests. Please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
+  skip: () => process.env.NODE_ENV === 'test',
+});
+
 // Limiter for reservation creation
 export const reservationLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute

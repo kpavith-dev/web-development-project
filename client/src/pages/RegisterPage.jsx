@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { FaUserPlus, FaUser, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUserTag } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
-import { Card3D, Input, Select, Button } from '../components';
+import { AuthShell, Card3D, Input, Select, Button, ResendVerificationButton } from '../components';
 
 const RegisterPage = () => {
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'student' });
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const navigate = useNavigate();
+  // Set after a successful registration: { email, emailSent }.
+  const [registered, setRegistered] = useState(null);
   const { register } = useAuth();
 
   const handleSubmit = async (e) => {
@@ -21,7 +22,10 @@ const RegisterPage = () => {
     try {
       const response = await register(form);
       toast.success(response.message || 'Registration successful');
-      navigate('/dashboard', { replace: true });
+      setRegistered({
+        email: response.data?.user?.email || form.email,
+        emailSent: response.data?.verificationEmailSent !== false
+      });
     } catch (error) {
       const backendErrors = error.response?.data?.errors;
       if (Array.isArray(backendErrors) && backendErrors.length > 0) {
@@ -36,6 +40,33 @@ const RegisterPage = () => {
       setSubmitting(false);
     }
   };
+
+  if (registered) {
+    return (
+      <AuthShell title="Check your email" subtitle="One more step before you can sign in.">
+        <div role="status" className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-4 text-sm text-text-main">
+          {registered.emailSent ? (
+            <p>
+              We sent a verification link to <strong className="break-all">{registered.email}</strong>. Open it within 24 hours to activate your account.
+            </p>
+          ) : (
+            <p>
+              Your account was created, but we could not send the verification email to <strong className="break-all">{registered.email}</strong> just now. Use the button below to try again.
+            </p>
+          )}
+        </div>
+        <div className="mt-5 space-y-3">
+          <ResendVerificationButton email={registered.email} />
+          <p className="text-center text-xs text-text-muted">Can&apos;t find the email? Check your spam folder.</p>
+        </div>
+        <p className="mt-5 text-center text-sm">
+          <Link className="font-medium text-cyan-400 hover:text-cyan-300 hover:underline transition-colors" to="/login">
+            Back to sign in
+          </Link>
+        </p>
+      </AuthShell>
+    );
+  }
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080D1A] px-4 py-12">

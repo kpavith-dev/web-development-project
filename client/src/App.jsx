@@ -21,6 +21,7 @@ const UsersPage = lazy(() => import('./pages/UsersPage'));
 const VehiclesPage = lazy(() => import('./pages/VehiclesPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 
 const PageFallback = () => (
   <div role="status" aria-live="polite" className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">
@@ -40,6 +41,8 @@ const App = () => {
         <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
         <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" replace /> : <ForgotPasswordPage />} />
         <Route path="/reset-password" element={user ? <Navigate to="/dashboard" replace /> : <ResetPasswordPage />} />
+        {/* Not redirected when signed in: the link may belong to a different account. */}
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={protectedPage(<DashboardPage />)} />
         <Route path="/reservations" element={protectedPage(<ReservationsPage />)} />

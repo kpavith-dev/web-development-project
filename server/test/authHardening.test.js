@@ -35,7 +35,7 @@ runtime('Auth hardening: token lifetime, revocation, lockout, and upload validat
   beforeEach(async () => {
     assertSafeTestConnection(mongoose.connection);
     await Promise.all([User.deleteMany({}), Vehicle.deleteMany({})]);
-    student = await User.create({ name: 'Locked Out', email: 'lockout@test.local', password: await bcrypt.hash(password, 10), role: 'student' });
+    student = await User.create({ name: 'Locked Out', email: 'lockout@test.local', password: await bcrypt.hash(password, 10), role: 'student', isVerified: true });
   });
   afterEach(() => {
     delete process.env.JWT_EXPIRES_IN;

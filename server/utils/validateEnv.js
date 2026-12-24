@@ -28,6 +28,11 @@ export const validateEnvironment = () => {
     throw new Error('MONGO_URI must be a valid MongoDB connection string');
   }
 
+  // Without SMTP nobody can verify a new account or reset a password.
+  if (process.env.NODE_ENV === 'production' && !(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_FROM)) {
+    logger.warn('SMTP is not configured (SMTP_HOST, SMTP_PORT, SMTP_FROM): verification and password-reset emails cannot be sent, so new accounts cannot be activated.');
+  }
+
   // Validate NODE_ENV
   const validNodeEnvs = ['development', 'production', 'test'];
   if (!validNodeEnvs.includes(process.env.NODE_ENV)) {

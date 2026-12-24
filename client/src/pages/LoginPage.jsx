@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FaSignInAlt, FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
-import { Card3D, Input, Button } from '../components';
+import { Card3D, Input, Button, ResendVerificationButton } from '../components';
 
 const LoginPage = () => {
-  const [form, setForm] = useState({ email: '', password: '' });
+  const location = useLocation();
+  // The verify-email page passes the address along so the user only types a password.
+  const [form, setForm] = useState({ email: location.state?.email || '', password: '' });
+  // Set when the password was right but the email address is not verified yet.
+  const [unverified, setUnverified] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -20,7 +24,12 @@ const LoginPage = () => {
       toast.success(response.message || 'Login successful');
       navigate('/dashboard', { replace: true });
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Unable to sign in. Please try again.');
+      if (error.response?.data?.code === 'EMAIL_NOT_VERIFIED') {
+        setUnverified({ email: form.email, message: error.response.data.message });
+      } else {
+        setUnverified(null);
+        toast.error(error.response?.data?.message || 'Unable to sign in. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -46,6 +55,14 @@ const LoginPage = () => {
           <h1 className="text-3xl font-bold tracking-tight text-text-main">Welcome Back</h1>
           <p className="mt-2 text-sm text-text-secondary">Sign in to manage your parking reservations.</p>
         </div>
+
+        {unverified && (
+          <div role="alert" className="mb-5 space-y-3 rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+            <p className="font-semibold text-amber-200">Verify your email to sign in</p>
+            <p>{unverified.message}</p>
+            <ResendVerificationButton email={unverified.email} />
+          </div>
+        )}
 
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">

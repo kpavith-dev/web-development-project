@@ -58,6 +58,14 @@ services:
       CSP_IMG_SRC: ${CSP_IMG_SRC:-}
       # Swagger UI at /api/docs is off in production unless explicitly enabled.
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      # Outgoing email for account verification and password resets. New accounts
+      # cannot be activated until these are set.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       TZ: Asia/Colombo
     ports:
       - "5000:5000"
