@@ -1,0 +1,53 @@
+# Local development database: a single-node MongoDB replica set on 127.0.0.1:27020.
+#
+# Reservations and security check-in/check-out use MongoDB transactions, which need a replica
+# set; a plain `mongod` install cannot run them. Start this, then use it from server/.env:
+#
+#   docker compose -f docker-compose.dev.yml up -d --wait
+#   MONGO_URI=mongodb://127.0.0.1:27020/smart-campus-parking?replicaSet=rs0
+#
+# Port 27020 keeps clear of a MongoDB you may already run on 27017 and of the test database
+# (docker-compose.test.yml) on 27018. If 27020 is taken, set MONGO_DEV_PORT (in your shell or
+# in a .env file next to this one) and use that port in MONGO_URI. Data stays in the volumes
+# below until you run
+#   docker compose -f docker-compose.dev.yml down -v
+#
+# No authentication: it only listens on the loopback address. Do not expose it or use it in
+# production (docker-compose.yml is the production setup).
+name: campus-parking-dev
+
+services:
+  mongodb-dev:
+    image: mongo:6.0
+    container_name: campus-parking-dev-db
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--port", "${MONGO_DEV_PORT:-27020}"]
+    ports:
+      - "127.0.0.1:${MONGO_DEV_PORT:-27020}:${MONGO_DEV_PORT:-27020}"
+    volumes:
+      - mongodb_dev_data:/data/db
+      - mongodb_dev_config:/data/configdb
+    healthcheck:
+      # Initialises the replica set on first start (later runs find it already initialised, so
+      # this is safe to repeat) and reports healthy only once this node is a writable primary.
+      # The member address 127.0.0.1:<port> is the same inside the container and on the host,
+      # so the app can connect with ?replicaSet=rs0.
+      test:
+        - CMD
+        - mongosh
+        - --port
+        - "${MONGO_DEV_PORT:-27020}"
+        - --quiet
+        - --eval
+        - >-
+          try { rs.status() } catch (e) {
+          if (e.codeName !== 'NotYetInitialized') throw e;
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:${MONGO_DEV_PORT:-27020}' }] }) }
+          if (!db.hello().isWritablePrimary) quit(1)
+      interval: 3s
+      timeout: 10s
+      retries: 40
+      start_period: 5s
+
+volumes:
+  mongodb_dev_data:
+  mongodb_dev_config:

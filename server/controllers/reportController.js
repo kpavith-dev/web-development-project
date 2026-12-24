@@ -4,7 +4,7 @@ import Reservation from '../models/Reservation.js';
 import ParkingSlot from '../models/ParkingSlot.js';
 import ParkingArea from '../models/ParkingArea.js';
 import { sendSuccess, sendError } from '../utils/response.js';
-import { campusDateBounds, campusDateKey } from '../utils/campusTime.js';
+import { campusDateBounds, campusDateKey, campusMonthToDate } from '../utils/campusTime.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const rangeFor = ({ type, startDate, endDate }) => {
@@ -16,10 +16,7 @@ const rangeFor = ({ type, startDate, endDate }) => {
   }
   const today = campusDateBounds(new Date()).date;
   if (type === 'weekly') return { start: new Date(today.getTime() - 6 * DAY), end: new Date(today.getTime() + DAY), label: 'the last 7 campus days' };
-  if (type === 'monthly') {
-    const [year, month] = campusDateKey(today).split('-');
-    return { start: campusDateBounds(`${year}-${month}-01`).date, end: new Date(today.getTime() + DAY), label: 'this campus month' };
-  }
+  if (type === 'monthly') return { ...campusMonthToDate(), label: 'this campus month' };
   return { start: today, end: new Date(today.getTime() + DAY), label: 'today' };
 };
 

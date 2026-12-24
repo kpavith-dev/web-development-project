@@ -192,7 +192,7 @@ Run `npm install` in the server directory to get these packages.
 **Solution:** Change PORT in .env or stop the process using that port
 
 ### Issue: Rate limit errors
-**Solution:** This is normal protection. Wait 15 minutes or restart the server
+**Solution:** This is normal protection. Wait 15 minutes or restart the server. The general API limit is 1000 requests per IP per 15 minutes with `NODE_ENV=development` (all local browser windows share 127.0.0.1) and 100 otherwise; set `API_RATE_LIMIT_MAX` to change it.
 
 ---
 

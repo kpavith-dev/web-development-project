@@ -11,7 +11,8 @@ export const getAreas = async (req, res) => {
     }
     const [areas, slotCounts] = await Promise.all([
       ParkingArea.find(),
-      ParkingSlot.aggregate([{ $group: { _id: { area: '$parkingArea', status: '$status' }, count: { $sum: 1 } } }])
+      // Inactive slots cannot be booked, so they are left out, as on the dashboard and in reports.
+      ParkingSlot.aggregate([{ $match: { isActive: true } }, { $group: { _id: { area: '$parkingArea', status: '$status' }, count: { $sum: 1 } } }])
     ]);
     const countsByArea = slotCounts.reduce((result, item) => {
       const key = item._id.area.toString();

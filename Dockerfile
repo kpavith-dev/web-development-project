@@ -33,9 +33,11 @@ COPY --from=builder /app/server/node_modules ./server/node_modules
 # Copy built client
 COPY --from=builder /app/client/dist ./client/dist
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-CMD node -e "require('http').get('http://127.0.0.1:5000/api/health', (res) => { if (res.statusCode !== 200) process.exit(1); }).on('error', () => process.exit(1))"
+# Health check. It must exit as soon as the answer arrives: an unread keep-alive response kept
+# the old check running past its timeout, so the container always reported unhealthy. The start
+# period covers the server waiting up to 30 s for MongoDB to have a writable primary.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+CMD node -e "require('http').get('http://127.0.0.1:5000/api/health', (res) => { res.resume(); process.exit(res.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1)).setTimeout(4000, () => process.exit(1))"
 
 EXPOSE 5000
 

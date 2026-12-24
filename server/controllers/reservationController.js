@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import Reservation from '../models/Reservation.js';
 import ParkingSlot from '../models/ParkingSlot.js';
 import Vehicle from '../models/Vehicle.js';
+import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { checkIn as performSecurityCheckIn, checkOut as performSecurityCheckOut } from './securityController.js';
 import QRCode from 'qrcode';
@@ -11,6 +12,7 @@ import { sendSuccess, sendError } from '../utils/response.js';
 import { emitSlotUpdate } from '../socket.js';
 import { syncSlotStatus } from '../services/slotStatus.js';
 import { campusDateBounds, campusDateKey, campusDateTime } from '../utils/campusTime.js';
+import { isTransactionUnsupportedError, TRANSACTIONS_REQUIRED_MESSAGE } from '../utils/mongoTransactions.js';
 
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked-in'];
 const validTimeRange = (arrivalTime, departureTime) => (
@@ -77,19 +79,28 @@ const withReservationTransaction = async (work) => {
     return result;
   } catch (error) {
     if (error.reservationError) return error.reservationError;
-    if (/Transaction numbers are only allowed|replica set|transaction/i.test(error.message)) {
-      return { error: 'Reservation changes require MongoDB transactions. Configure MongoDB as a replica set.', status: 503 };
-    }
+    if (isTransactionUnsupportedError(error)) return { error: TRANSACTIONS_REQUIRED_MESSAGE, status: 503 };
     throw error;
   } finally {
     await session.endSession();
   }
 };
 
+// Booking locks. Overlap is checked by reading existing reservations, which two concurrent
+// transactions can both do before either commits. Writing the slot's (and the user's) document
+// first makes such transactions conflict, so MongoDB aborts and retries one of them, and the retry
+// sees the other booking. An increment always changes the document; setting a timestamp did not
+// when both requests got the same millisecond, and an unchanged value is not a write.
 const lockSlot = async (slotId, session) => ParkingSlot.findByIdAndUpdate(
   slotId,
-  { $set: { updatedAt: new Date() } },
+  { $inc: { reservationLock: 1 } },
   { new: true, session, timestamps: false }
+);
+
+const lockUser = (userId, session) => User.updateOne(
+  { _id: userId },
+  { $inc: { reservationLock: 1 } },
+  { session, timestamps: false }
 );
 
 export const signParkingPass = ({ reservationId, userId, slotId, vehicleId }) => jwt.sign(
@@ -125,6 +136,7 @@ export const createReservation = async (req, res) => {
     const result = await withReservationTransaction(async (session) => {
       const lockedSlot = await lockSlot(slotId, session);
       if (!lockedSlot) return { error: 'Selected parking slot was not found', status: 404 };
+      await lockUser(req.user._id, session);
       const validation = await validateBooking({ slotId, vehicleId, bookingDate, arrivalTime, departureTime, userId: req.user._id, session });
       if (validation.error) return validation;
       const reservation = new Reservation({
@@ -209,6 +221,7 @@ export const updateReservation = async (req, res) => {
       };
       const lockedSlot = await lockSlot(next.slotId, session);
       if (!lockedSlot) return { error: 'Selected parking slot was not found', status: 404 };
+      await lockUser(reservation.user, session);
       const validation = await validateBooking({ ...next, userId: reservation.user, excludeId: reservation._id, session });
       if (validation.error) return validation;
 

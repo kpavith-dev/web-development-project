@@ -32,7 +32,9 @@ const Sidebar = ({
   return (
     <aside
       className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-contrast/[0.08] bg-panel-deep/95 p-4 sm:p-5 backdrop-blur-2xl shadow-[4px_0_24px_rgba(0,0,0,0.6)] transition-all duration-300 ease-3d lg:translate-x-0 ${
-        mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        // invisible (not just off-screen) while closed below lg, so keyboard and
+        // screen-reader users cannot land on links they cannot see.
+        mobileOpen ? 'translate-x-0' : '-translate-x-full invisible lg:visible'
       } ${isCollapsed ? 'w-20' : 'w-72'}`}
     >
       {/* Top subtle glow highlight */}

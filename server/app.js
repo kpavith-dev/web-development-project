@@ -22,6 +22,7 @@ import vehicleRoutes from './routes/vehicleRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import feedbackRoutes from './routes/feedbackRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import { transactionSupportStatus } from './utils/mongoTransactions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
@@ -44,7 +45,9 @@ export const apiRoutes = [
 const healthCheck = (_req, res) => res.json({
   success: true,
   service: 'smart-campus-parking-server',
-  database: mongoose.connection.readyState === 1 ? 'connected' : 'unavailable'
+  database: mongoose.connection.readyState === 1 ? 'connected' : 'unavailable',
+  // Bookings and check-in/check-out need MongoDB transactions (a replica set); see server.js.
+  transactions: transactionSupportStatus()
 });
 
 const apiIndex = (_req, res) => res.json({

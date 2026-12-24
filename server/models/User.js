@@ -14,6 +14,9 @@ const userSchema = new mongoose.Schema({
   vehicleBrand: { type: String, trim: true },
   profilePicture: { type: String },
   isActive: { type: Boolean, default: true },
+  // Incremented inside every booking transaction for this user so one user's concurrent bookings
+  // conflict (see lockUser in reservationController). Not a business field.
+  reservationLock: { type: Number, select: false },
   isVerified: { type: Boolean, default: false },
   // Email verification: SHA-256 of the emailed token, its expiry, and when it was last sent.
   emailVerificationToken: { type: String, select: false, index: { sparse: true } },
